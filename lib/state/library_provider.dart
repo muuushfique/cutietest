@@ -4,9 +4,13 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 
 import '../models/playlist.dart';
+import '../models/subsonic_config.dart';
 import '../models/track.dart';
 import '../services/download_service.dart';
 import '../services/storage_service.dart';
+import '../services/track_matcher_service.dart';
+import 'settings_provider.dart';
+import 'spotify_provider.dart';
 
 enum LibrarySortMode {
   dateAdded('Recently Added'),
@@ -26,9 +30,15 @@ class LibraryProvider extends ChangeNotifier {
     required StorageService storage,
     required DownloadService downloads,
     required VoidCallback onStorageChanged,
+    SpotifyProvider? spotify,
+    TrackMatcherService? matcher,
+    SettingsProvider? settings,
   })  : _storage = storage,
         _downloads = downloads,
-        _onStorageChanged = onStorageChanged {
+        _onStorageChanged = onStorageChanged,
+        _spotify = spotify,
+        _matcher = matcher,
+        _settings = settings {
     _likedTracks = _storage.loadLikedTracks();
     _userPlaylists = _storage.loadUserPlaylists();
     _pinnedIds = _storage.loadPinnedIds();
@@ -41,6 +51,9 @@ class LibraryProvider extends ChangeNotifier {
   final StorageService _storage;
   final DownloadService _downloads;
   final VoidCallback _onStorageChanged;
+  final SpotifyProvider? _spotify;
+  final TrackMatcherService? _matcher;
+  final SettingsProvider? _settings;
 
   List<Track> _likedTracks = [];
   List<CutiepyPlaylist> _userPlaylists = [];
@@ -53,8 +66,33 @@ class LibraryProvider extends ChangeNotifier {
   final Map<String, double> _downloadProgress = {};
   final Map<String, String> _downloadErrors = {};
 
-  List<Track> get likedTracks => List.unmodifiable(_likedTracks);
+  List<Track> get likedTracks {
+    final map = <String, Track>{};
+    for (final t in _likedTracks) {
+      map[t.id] = t;
+    }
+    if (_spotify != null && _spotify.isConnected) {
+      for (final t in _spotify.likedTracks) {
+        map.putIfAbsent(t.id, () => t);
+      }
+    }
+    return List.unmodifiable(map.values);
+  }
+
   List<CutiepyPlaylist> get userPlaylists => List.unmodifiable(_userPlaylists);
+
+  List<CutiepyPlaylist> get allPlaylists {
+    final map = <String, CutiepyPlaylist>{};
+    if (_spotify != null && _spotify.isConnected) {
+      for (final p in _spotify.playlists) {
+        map[p.id] = p;
+      }
+    }
+    for (final p in _userPlaylists) {
+      map.putIfAbsent(p.id, () => p);
+    }
+    return List.unmodifiable(map.values);
+  }
   List<String> get pinnedIds => List.unmodifiable(_pinnedIds);
   List<Track> get blockedTracks => List.unmodifiable(_blockedTracks);
   List<Track> get downloadedTracks => List.unmodifiable(_downloadedTracks);
@@ -63,7 +101,9 @@ class LibraryProvider extends ChangeNotifier {
 
   Set<String> get blockedTrackIds => _blockedTracks.map((t) => t.id).toSet();
 
-  bool isLiked(String trackId) => _likedTracks.any((t) => t.id == trackId);
+  bool isLiked(String trackId) =>
+      _likedTracks.any((t) => t.id == trackId) ||
+      (_spotify?.likedTracks.any((t) => t.id == trackId) ?? false);
   bool isBlocked(String trackId) => _blockedTracks.any((t) => t.id == trackId);
   bool isPinned(String id) => _pinnedIds.contains(id);
   bool isDownloaded(String trackId) =>
@@ -100,10 +140,10 @@ class LibraryProvider extends ChangeNotifier {
   }
 
   Future<bool> toggleLike(Track track) async {
-    final idx = _likedTracks.indexWhere((t) => t.id == track.id);
+    final currentlyLiked = isLiked(track.id);
     bool liked;
-    if (idx >= 0) {
-      _likedTracks.removeAt(idx);
+    if (currentlyLiked) {
+      _likedTracks.removeWhere((t) => t.id == track.id);
       liked = false;
     } else {
       _likedTracks.insert(
@@ -114,6 +154,9 @@ class LibraryProvider extends ChangeNotifier {
     }
     notifyListeners();
     await _storage.saveLikedTracks(_likedTracks);
+    if (_spotify != null && _spotify.isConnected) {
+      await _spotify.syncLikeState(track, liked: liked);
+    }
     return liked;
   }
 
@@ -161,12 +204,33 @@ class LibraryProvider extends ChangeNotifier {
     String name, {
     String? description,
     List<Track> initialTracks = const [],
+    bool syncToSpotify = true,
   }) async {
+    // Two-way Spotify sync: create playlist directly on the user's Spotify account when connected!
+    if (syncToSpotify &&
+        _spotify != null &&
+        _spotify.isConnected &&
+        _spotify.session.twoWaySyncEnabled) {
+      try {
+        final synced = await _spotify.createSyncedPlaylist(
+          name,
+          description: description,
+          initialTracks: initialTracks,
+        );
+        if (synced != null) {
+          notifyListeners();
+          return synced;
+        }
+      } catch (_) {
+        // Fall back to local Cutiepy playlist if Spotify write fails
+      }
+    }
+
     final playlist = CutiepyPlaylist(
       id: 'user_pl_${DateTime.now().millisecondsSinceEpoch}',
       name: name.trim().isEmpty ? 'Untitled Mix' : name.trim(),
       source: TrackSource.local,
-      subtitle: 'Custom Playlist',
+      subtitle: 'Playlist • You',
       description: description,
       creatorName: 'You',
       isUserCreated: true,
@@ -197,6 +261,20 @@ class LibraryProvider extends ChangeNotifier {
   }
 
   Future<bool> addTrackToPlaylist(String playlistId, Track track) async {
+    // Check if this is a synced Spotify playlist first
+    if (_spotify != null && _spotify.isConnected) {
+      final sp = _spotify.playlists.where((p) => p.id == playlistId).firstOrNull;
+      if (sp != null && sp.spotifyId != null) {
+        if (track.spotifyUri != null) {
+          final ok = await _spotify.addTrackToSyncedPlaylist(sp, track);
+          if (ok) {
+            notifyListeners();
+            return true;
+          }
+        }
+      }
+    }
+
     final idx = _userPlaylists.indexWhere((p) => p.id == playlistId);
     if (idx < 0) return false;
     final pl = _userPlaylists[idx];
@@ -237,8 +315,16 @@ class LibraryProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+      var target = track;
+      if (target.source == TrackSource.spotify && _matcher != null) {
+        target = await _matcher.resolvePlayableTrack(
+          track,
+          offlineTracks: allOfflineTracks,
+          subsonicConfig: _settings?.subsonicConfig ?? const SubsonicConfig(),
+        );
+      }
       final saved = await _downloads.downloadTrack(
-        track,
+        target,
         preferLossless: preferLossless,
         onProgress: (p) {
           _downloadProgress[track.id] = p;

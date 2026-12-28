@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/playlist.dart';
@@ -15,6 +15,9 @@ import '../widgets/liquid_glass.dart';
 import '../widgets/mini_player.dart';
 import '../widgets/track_tile.dart';
 
+/// Authentic Spotify Playlist / Album screen (matching Spotishit playlist.png):
+/// Centered square cover art with color wash, left-aligned bold title/creator/duration,
+/// Download outline + Sort pill + Shuffle + big solid Play circle.
 class PlaylistDetailScreen extends StatefulWidget {
   const PlaylistDetailScreen({
     super.key,
@@ -72,14 +75,23 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
     return LibraryProvider.sortTracks(unblocked, _sortMode);
   }
 
+  String _totalDurationLabel(List<Track> tracks) {
+    final totalMin =
+        tracks.fold<int>(0, (sum, t) => sum + t.duration.inSeconds) ~/ 60;
+    if (totalMin <= 0) return '${tracks.length} songs';
+    final h = totalMin ~/ 60;
+    final m = totalMin % 60;
+    final durStr = h > 0 ? '${h}h ${m}m' : '$m min';
+    return '$durStr • ${tracks.length} songs';
+  }
+
   @override
   Widget build(BuildContext context) {
     final library = context.watch<LibraryProvider>();
-    final player = context.read<PlayerProvider>();
+    final player = context.watch<PlayerProvider>();
     final settings = context.watch<SettingsProvider>();
     final accent = settings.accentColor;
 
-    // If it's a user playlist, reflect live edits from LibraryProvider
     final livePlaylist = widget.playlist.isUserCreated
         ? library.userPlaylists.firstWhere(
             (p) => p.id == widget.playlist.id,
@@ -92,166 +104,186 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
 
     final displayTracks = _sortedTracks;
     final isPinned = library.isPinned(livePlaylist.id);
+    final isLikedCollection = livePlaylist.id == 'sys_liked';
 
     return Scaffold(
-      backgroundColor: CutiepyColors.obsidian,
+      backgroundColor: const Color(0xFF121212),
       body: AmbientAuroraBackground(
-        intensity: 0.34,
+        intensity: 0.42,
         child: Stack(
           children: [
             CustomScrollView(
+              physics: const BouncingScrollPhysics(),
               slivers: [
                 SliverAppBar(
-                  expandedHeight: 310,
                   pinned: true,
-                  backgroundColor: CutiepyColors.obsidian.withValues(alpha: 0.85),
-                  leading: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: GlassIconButton(
-                      size: 38,
-                      iconSize: 18,
-                      icon: LucideIcons.arrowLeft,
-                      onTap: () => Navigator.pop(context),
+                  backgroundColor: Colors.transparent,
+                  leading: IconButton(
+                    icon: const Icon(
+                      Icons.arrow_back_rounded,
+                      color: Colors.white,
+                      size: 26,
                     ),
+                    onPressed: () => Navigator.pop(context),
                   ),
                   actions: [
-                    Padding(
-                      padding: const EdgeInsets.only(right: 12),
-                      child: GlassIconButton(
-                        size: 38,
-                        iconSize: 18,
-                        active: isPinned,
-                        icon: LucideIcons.pin,
-                        tooltip: isPinned ? 'Unpin' : 'Pin to Library (Unlimited)',
-                        onTap: () async {
-                          final pinned =
-                              await library.togglePin(livePlaylist.id);
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  pinned
-                                      ? 'Pinned "${livePlaylist.name}" to Library'
-                                      : 'Unpinned "${livePlaylist.name}"',
-                                ),
-                              ),
-                            );
-                          }
-                        },
+                    IconButton(
+                      icon: Icon(
+                        LucideIcons.pin,
+                        size: 20,
+                        color: isPinned ? accent : Colors.white70,
                       ),
+                      tooltip: isPinned ? 'Unpin' : 'Pin to Library',
+                      onPressed: () => library.togglePin(livePlaylist.id),
                     ),
                   ],
-                  flexibleSpace: FlexibleSpaceBar(
-                    background: SafeArea(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 48, 20, 12),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.45),
-                                    blurRadius: 28,
-                                    offset: const Offset(0, 14),
-                                  ),
-                                ],
-                              ),
-                              child: ArtworkImage(
-                                url: livePlaylist.effectiveArtwork ??
-                                    (displayTracks.isNotEmpty
-                                        ? displayTracks.first.artworkUrl
-                                        : null),
-                                width: 164,
-                                height: 164,
-                                borderRadius: 20,
-                                fallbackSeed: livePlaylist.name,
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            Text(
-                              livePlaylist.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.5,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              [
-                                livePlaylist.creatorName ?? livePlaylist.source.displayName,
-                                if (livePlaylist.releaseYear != null)
-                                  '${livePlaylist.releaseYear}',
-                                '${displayTracks.length} tracks',
-                              ].join(' • '),
-                              style: const TextStyle(
-                                color: CutiepyColors.textSecondary,
-                                fontSize: 12.5,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
                 ),
-                // Action Row: Play, True Shuffle, Download All, Sort
+
+                // Spotify Playlist Hero Header
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                    child: Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+                    padding: const EdgeInsets.fromLTRB(18, 4, 18, 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            GlassPillButton(
-                              label: 'Play',
-                              icon: LucideIcons.play,
-                              primary: true,
-                              onTap: displayTracks.isEmpty
-                                  ? null
-                                  : () => player.playTracks(
-                                        displayTracks,
-                                        startIndex: 0,
-                                        context: livePlaylist.name,
+                        Center(
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.50),
+                                  blurRadius: 30,
+                                  offset: const Offset(0, 14),
+                                ),
+                              ],
+                            ),
+                            child: isLikedCollection
+                                ? Container(
+                                    width: 224,
+                                    height: 224,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(12),
+                                      gradient: const LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: [
+                                          Color(0xFF450AF5),
+                                          Color(0xFF8E8EE5),
+                                          Color(0xFFC4EFD9),
+                                        ],
                                       ),
+                                    ),
+                                    child: const Icon(
+                                      Icons.favorite_rounded,
+                                      color: Colors.white,
+                                      size: 86,
+                                    ),
+                                  )
+                                : ArtworkImage(
+                                    url: livePlaylist.effectiveArtwork ??
+                                        (displayTracks.isNotEmpty
+                                            ? displayTracks.first.artworkUrl
+                                            : null),
+                                    width: 224,
+                                    height: 224,
+                                    borderRadius: 12,
+                                    fallbackSeed: livePlaylist.name,
+                                  ),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        // Left-aligned bold Spotify title
+                        Text(
+                          livePlaylist.name,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.7,
+                          ),
+                        ),
+                        if (livePlaylist.description != null &&
+                            livePlaylist.description!.isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            livePlaylist.description!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: CutiepyColors.textSecondary,
+                              fontSize: 13.5,
+                              height: 1.3,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Container(
+                              width: 22,
+                              height: 22,
+                              decoration: BoxDecoration(
+                                color: livePlaylist.isSpotifySynced
+                                    ? const Color(0xFF1ED760)
+                                    : accent,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                LucideIcons.audioLines,
+                                size: 13,
+                                color: Colors.black,
+                              ),
                             ),
                             const SizedBox(width: 8),
-                            GlassPillButton(
-                              label: 'Shuffle',
-                              icon: LucideIcons.shuffle,
-                              onTap: displayTracks.isEmpty
-                                  ? null
-                                  : () => player.playTracks(
-                                        displayTracks,
-                                        context: livePlaylist.name,
-                                        shuffle: true,
-                                      ),
+                            Text(
+                              livePlaylist.creatorName ??
+                                  livePlaylist.source.displayName,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
+                            if (livePlaylist.isSpotifySynced) ...[
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF1ED760)
+                                      .withValues(alpha: 0.16),
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: const Text(
+                                  'Spotify Sync',
+                                  style: TextStyle(
+                                    color: Color(0xFF1ED760),
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ],
                         ),
+                        const SizedBox(height: 6),
+                        Text(
+                          _totalDurationLabel(displayTracks),
+                          style: const TextStyle(
+                            color: CutiepyColors.textSecondary,
+                            fontSize: 12.5,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+
+                        // Exact Spotify Action Row (matching playlist.png!)
                         Row(
-                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            GlassIconButton(
-                              size: 40,
-                              iconSize: 18,
-                              active: _batchDownloading,
-                              icon: _batchDownloading
-                                  ? LucideIcons.loaderCircle
-                                  : LucideIcons.arrowDownToLine,
-                              tooltip: 'Download All Offline',
+                            // Circular Download Outline Button
+                            GestureDetector(
                               onTap: displayTracks.isEmpty || _batchDownloading
                                   ? null
                                   : () async {
@@ -273,21 +305,126 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
                                             content: Text(
                                               count > 0
                                                   ? 'Downloaded $count tracks offline'
-                                                  : 'Tracks already offline or unavailable on web',
+                                                  : 'Tracks already offline or available on Android/iOS build',
                                             ),
                                           ),
                                         );
                                       }
                                     },
+                              child: Container(
+                                width: 34,
+                                height: 34,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.65),
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: Center(
+                                  child: _batchDownloading
+                                      ? const SizedBox(
+                                          width: 15,
+                                          height: 15,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Colors.white,
+                                          ),
+                                        )
+                                      : const Icon(
+                                          LucideIcons.arrowDownToLine,
+                                          size: 16,
+                                          color: Colors.white,
+                                        ),
+                                ),
+                              ),
                             ),
-                            const SizedBox(width: 8),
-                            GlassIconButton(
-                              size: 40,
-                              iconSize: 18,
-                              active: _sortMode != LibrarySortMode.dateAdded,
-                              icon: LucideIcons.arrowUpDown,
-                              tooltip: 'Sort Tracks',
+                            const Spacer(),
+                            // Sort Pill
+                            GestureDetector(
                               onTap: () => _pickSortMode(context),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Text(
+                                  'Sort',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            // True Shuffle Icon
+                            IconButton(
+                              icon: const Icon(
+                                LucideIcons.shuffle,
+                                color: Colors.white,
+                                size: 22,
+                              ),
+                              onPressed: displayTracks.isEmpty
+                                  ? null
+                                  : () => player.playTracks(
+                                        displayTracks,
+                                        context: livePlaylist.name,
+                                        shuffle: true,
+                                      ),
+                            ),
+                            const SizedBox(width: 6),
+                            // Iconic BIG Spotify Play / Pause Circle!
+                            Builder(
+                              builder: (_) {
+                                final isPlayingThis = player.isPlaying &&
+                                    player.contextLabel == livePlaylist.name;
+                                return GestureDetector(
+                                  onTap: displayTracks.isEmpty
+                                      ? null
+                                      : () {
+                                          HapticFeedback.mediumImpact();
+                                          if (player.contextLabel ==
+                                                  livePlaylist.name &&
+                                              player.currentTrack != null) {
+                                            player.togglePlayPause();
+                                          } else {
+                                            player.playTracks(
+                                              displayTracks,
+                                              startIndex: 0,
+                                              context: livePlaylist.name,
+                                            );
+                                          }
+                                        },
+                                  child: Container(
+                                    width: 54,
+                                    height: 54,
+                                    decoration: BoxDecoration(
+                                      color: accent,
+                                      shape: BoxShape.circle,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: accent.withValues(alpha: 0.35),
+                                          blurRadius: 16,
+                                          offset: const Offset(0, 6),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Icon(
+                                      isPlayingThis
+                                          ? Icons.pause_rounded
+                                          : Icons.play_arrow_rounded,
+                                      color: Colors.black,
+                                      size: 32,
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
                           ],
                         ),
@@ -295,6 +432,7 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
                     ),
                   ),
                 ),
+
                 if (_loading)
                   SliverFillRemaining(
                     child: Center(
@@ -319,7 +457,6 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
                             const SizedBox(height: 12),
                             GlassPillButton(
                               label: 'Retry',
-                              icon: LucideIcons.refreshCw,
                               onTap: _loadTracks,
                             ),
                           ],
@@ -331,21 +468,20 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
                   const SliverFillRemaining(
                     child: Center(
                       child: Text(
-                        'No tracks in this collection yet.',
+                        'No songs in this playlist yet.',
                         style: TextStyle(color: CutiepyColors.textSecondary),
                       ),
                     ),
                   )
                 else
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 120),
+                    padding: const EdgeInsets.only(bottom: 120),
                     sliver: SliverList.builder(
                       itemCount: displayTracks.length,
                       itemBuilder: (context, idx) {
                         final track = displayTracks[idx];
                         return TrackTile(
                           track: track,
-                          indexNumber: idx + 1,
                           onTap: () => player.playTracks(
                             displayTracks,
                             startIndex: idx,
@@ -360,7 +496,7 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
             const Positioned(
               left: 14,
               right: 14,
-              bottom: 18,
+              bottom: 16,
               child: SafeArea(
                 top: false,
                 child: FloatingMiniPlayer(),
@@ -383,14 +519,14 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
             child: GlassContainer(
-              borderRadius: 28,
+              borderRadius: 26,
               padding: const EdgeInsets.all(18),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Sort Tracks By',
+                    'Sort by',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 18,

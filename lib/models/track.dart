@@ -1,4 +1,5 @@
 enum TrackSource {
+  spotify('Spotify'),
   audius('Audius'),
   internetArchive('Archive FLAC'),
   subsonic('Navidrome'),
@@ -59,6 +60,11 @@ class Track {
     this.localFilePath,
     this.fileSizeBytes,
     this.addedAtEpochMs,
+    this.spotifyId,
+    this.spotifyUri,
+    this.previewUrl,
+    this.isrc,
+    this.resolvedFromSource,
   });
 
   final String id;
@@ -86,8 +92,15 @@ class Track {
   final String? localFilePath;
   final int? fileSizeBytes;
   final int? addedAtEpochMs;
+  final String? spotifyId;
+  final String? spotifyUri;
+  final String? previewUrl;
+  final String? isrc;
+  final String? resolvedFromSource;
 
   bool get isLocalOnly => source == TrackSource.local;
+  bool get isSpotifyTrack =>
+      source == TrackSource.spotify || (spotifyId != null && spotifyId!.isNotEmpty);
 
   AudioQualityTier get qualityTier {
     if (isLossless && ((bitDepth ?? 16) >= 24 || (sampleRateHz ?? 44100) > 48000)) {
@@ -161,6 +174,11 @@ class Track {
     String? localFilePath,
     int? fileSizeBytes,
     int? addedAtEpochMs,
+    String? spotifyId,
+    String? spotifyUri,
+    String? previewUrl,
+    String? isrc,
+    String? resolvedFromSource,
   }) {
     return Track(
       id: id ?? this.id,
@@ -188,6 +206,11 @@ class Track {
       localFilePath: localFilePath ?? this.localFilePath,
       fileSizeBytes: fileSizeBytes ?? this.fileSizeBytes,
       addedAtEpochMs: addedAtEpochMs ?? this.addedAtEpochMs,
+      spotifyId: spotifyId ?? this.spotifyId,
+      spotifyUri: spotifyUri ?? this.spotifyUri,
+      previewUrl: previewUrl ?? this.previewUrl,
+      isrc: isrc ?? this.isrc,
+      resolvedFromSource: resolvedFromSource ?? this.resolvedFromSource,
     );
   }
 
@@ -217,6 +240,11 @@ class Track {
         'localFilePath': localFilePath,
         'fileSizeBytes': fileSizeBytes,
         'addedAtEpochMs': addedAtEpochMs,
+        'spotifyId': spotifyId,
+        'spotifyUri': spotifyUri,
+        'previewUrl': previewUrl,
+        'isrc': isrc,
+        'resolvedFromSource': resolvedFromSource,
       };
 
   factory Track.fromJson(Map<String, dynamic> json) {
@@ -233,7 +261,8 @@ class Track {
               ?.map((e) => e.toString())
               .toList() ??
           const [],
-      duration: Duration(milliseconds: (json['durationMs'] as num?)?.toInt() ?? 0),
+      duration:
+          Duration(milliseconds: (json['durationMs'] as num?)?.toInt() ?? 0),
       releaseYear: (json['releaseYear'] as num?)?.toInt(),
       genre: json['genre']?.toString(),
       mood: json['mood']?.toString(),
@@ -249,6 +278,11 @@ class Track {
       localFilePath: json['localFilePath']?.toString(),
       fileSizeBytes: (json['fileSizeBytes'] as num?)?.toInt(),
       addedAtEpochMs: (json['addedAtEpochMs'] as num?)?.toInt(),
+      spotifyId: json['spotifyId']?.toString(),
+      spotifyUri: json['spotifyUri']?.toString(),
+      previewUrl: json['previewUrl']?.toString(),
+      isrc: json['isrc']?.toString(),
+      resolvedFromSource: json['resolvedFromSource']?.toString(),
     );
   }
 

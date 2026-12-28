@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/track.dart';
@@ -10,9 +10,10 @@ import '../state/settings_provider.dart';
 import '../theme/cutiepy_theme.dart';
 import 'artwork_image.dart';
 import 'playing_bars.dart';
-import 'quality_badge.dart';
 import 'track_options_sheet.dart';
 
+/// Authentic Spotify-density track row: crisp artwork, bold title, clean artist
+/// subtitle with subtle offline/lossless indicator, quick Like & options menu.
 class TrackTile extends StatelessWidget {
   const TrackTile({
     super.key,
@@ -32,15 +33,13 @@ class TrackTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = context.select<SettingsProvider, Color>((s) => s.accentColor);
-    final preferLossless = context.select<SettingsProvider, bool>(
-      (s) => s.settings.preferLosslessDownloads,
-    );
     final currentTrackId =
         context.select<PlayerProvider, String?>((p) => p.currentTrack?.id);
     final isPlaying = context.select<PlayerProvider, bool>((p) => p.isPlaying);
     final library = context.watch<LibraryProvider>();
 
     final isActive = currentTrackId == track.id;
+    final isLiked = library.isLiked(track.id);
     final isDownloaded = library.isDownloaded(track.id) || track.isLocalOnly;
     final progress = library.downloadProgressFor(track.id);
 
@@ -55,22 +54,12 @@ class TrackTile extends StatelessWidget {
           HapticFeedback.mediumImpact();
           showTrackOptionsSheet(context, track);
         },
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: isActive
-              ? BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: accent.withValues(alpha: 0.10),
-                  border: Border.all(
-                    color: accent.withValues(alpha: 0.22),
-                    width: 0.7,
-                  ),
-                )
-              : null,
+        borderRadius: BorderRadius.circular(10),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
           child: Row(
             children: [
-              if (indexNumber != null)
+              if (indexNumber != null && !showArtwork)
                 SizedBox(
                   width: 28,
                   child: isActive
@@ -78,47 +67,26 @@ class TrackTile extends StatelessWidget {
                           child: PlayingBars(
                             color: accent,
                             isPlaying: isPlaying,
-                            size: 14,
+                            size: 13,
                           ),
                         )
                       : Text(
                           '$indexNumber',
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            color: CutiepyColors.textMuted,
+                            color: CutiepyColors.textSecondary,
                             fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                 ),
               if (showArtwork) ...[
-                Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    ArtworkImage(
-                      url: track.artworkUrl,
-                      width: 50,
-                      height: 50,
-                      borderRadius: 10,
-                      fallbackSeed: track.title,
-                    ),
-                    if (isActive && indexNumber == null)
-                      Container(
-                        width: 50,
-                        height: 50,
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.55),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Center(
-                          child: PlayingBars(
-                            color: accent,
-                            isPlaying: isPlaying,
-                            size: 16,
-                          ),
-                        ),
-                      ),
-                  ],
+                ArtworkImage(
+                  url: track.artworkUrl,
+                  width: 48,
+                  height: 48,
+                  borderRadius: 6,
+                  fallbackSeed: track.title,
                 ),
                 const SizedBox(width: 12),
               ],
@@ -126,40 +94,72 @@ class TrackTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      track.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: isActive ? accent : CutiepyColors.textPrimary,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14.5,
-                        letterSpacing: -0.15,
-                      ),
+                    Row(
+                      children: [
+                        if (isActive && showArtwork) ...[
+                          PlayingBars(
+                            color: accent,
+                            isPlaying: isPlaying,
+                            size: 12,
+                          ),
+                          const SizedBox(width: 6),
+                        ],
+                        Expanded(
+                          child: Text(
+                            track.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: isActive ? accent : Colors.white,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 15,
+                              letterSpacing: -0.15,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 3),
                     Row(
                       children: [
                         if (isDownloaded) ...[
                           Icon(
-                            LucideIcons.circleCheck,
-                            size: 12.5,
+                            Icons.arrow_circle_down_rounded,
+                            size: 13.5,
                             color: accent,
                           ),
                           const SizedBox(width: 4),
                         ],
-                        QualityBadge(track: track),
-                        const SizedBox(width: 6),
+                        if (track.isLossless) ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4.5,
+                              vertical: 1,
+                            ),
+                            margin: const EdgeInsets.only(right: 5),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                            child: Text(
+                              track.format.toUpperCase(),
+                              style: const TextStyle(
+                                color: CutiepyColors.losslessGold,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
+                          ),
+                        ],
                         Expanded(
                           child: Text(
-                            track.releaseYear != null
-                                ? '${track.artist} • ${track.releaseYear}'
-                                : track.artist,
+                            track.artist,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: CutiepyColors.textSecondary,
-                              fontSize: 12.5,
+                              fontSize: 13,
                             ),
                           ),
                         ),
@@ -173,60 +173,36 @@ class TrackTile extends StatelessWidget {
               else ...[
                 if (progress != null)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: SizedBox(
-                      width: 22,
-                      height: 22,
+                      width: 18,
+                      height: 18,
                       child: CircularProgressIndicator(
                         value: progress,
-                        strokeWidth: 2.2,
+                        strokeWidth: 2,
                         color: accent,
-                        backgroundColor: Colors.white.withValues(alpha: 0.14),
                       ),
                     ),
                   )
-                else if (!isDownloaded)
+                else
                   IconButton(
-                    icon: const Icon(
-                      LucideIcons.arrowDownToLine,
-                      size: 18,
-                      color: CutiepyColors.textSecondary,
+                    icon: Icon(
+                      isLiked
+                          ? Icons.favorite_rounded
+                          : LucideIcons.heart,
+                      size: 19,
+                      color: isLiked ? accent : CutiepyColors.textSecondary,
                     ),
-                    tooltip: 'Download offline',
                     visualDensity: VisualDensity.compact,
-                    onPressed: () async {
+                    onPressed: () {
                       HapticFeedback.lightImpact();
-                      try {
-                        await library.downloadTrack(
-                          track,
-                          preferLossless: preferLossless,
-                        );
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Downloaded "${track.title}" (${track.qualitySummary})',
-                              ),
-                            ),
-                          );
-                        }
-                      } catch (e) {
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                e.toString().replaceFirst('UnsupportedError: ', ''),
-                              ),
-                            ),
-                          );
-                        }
-                      }
+                      library.toggleLike(track);
                     },
                   ),
                 IconButton(
                   icon: const Icon(
-                    LucideIcons.ellipsisVertical,
-                    size: 18,
+                    Icons.more_vert_rounded,
+                    size: 20,
                     color: CutiepyColors.textSecondary,
                   ),
                   visualDensity: VisualDensity.compact,

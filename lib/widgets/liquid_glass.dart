@@ -1,7 +1,8 @@
 import 'dart:ui';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../state/settings_provider.dart';
@@ -73,11 +74,11 @@ class GlassContainer extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  baseTint.withValues(alpha: (fill * 1.45).clamp(0.0, 0.45)),
-                  Colors.white.withValues(alpha: (fill * 0.55).clamp(0.0, 0.25)),
-                  Colors.black.withValues(alpha: 0.28),
+                  baseTint.withValues(alpha: (fill * 1.35).clamp(0.0, 0.42)),
+                  Colors.white.withValues(alpha: (fill * 0.48).clamp(0.0, 0.22)),
+                  const Color(0xFF121216).withValues(alpha: 0.62),
                 ],
-                stops: const [0.0, 0.45, 1.0],
+                stops: const [0.0, 0.42, 1.0],
               ),
               border: Border.all(
                 color: Colors.white.withValues(alpha: border),
@@ -219,33 +220,27 @@ class _GlassPillButtonState extends State<GlassPillButton> {
             ? Container(
                 padding: EdgeInsets.symmetric(
                   horizontal: widget.compact ? 14 : 20,
-                  vertical: widget.compact ? 9 : 12,
+                  vertical: widget.compact ? 8 : 12,
                 ),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(999),
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      accent,
-                      Color.lerp(accent, Colors.white, 0.18) ?? accent,
-                    ],
-                  ),
+                  color: accent,
                   boxShadow: [
                     BoxShadow(
-                      color: accent.withValues(alpha: 0.35),
-                      blurRadius: 18,
-                      offset: const Offset(0, 6),
+                      color: accent.withValues(alpha: 0.28),
+                      blurRadius: 16,
+                      offset: const Offset(0, 5),
                     ),
                   ],
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (widget.icon != null) ...[
                       Icon(
                         widget.icon,
-                        size: widget.compact ? 16 : 18,
+                        size: widget.compact ? 15 : 18,
                         color: Colors.black,
                       ),
                       const SizedBox(width: 7),
@@ -266,11 +261,12 @@ class _GlassPillButtonState extends State<GlassPillButton> {
                 borderRadius: 999,
                 padding: EdgeInsets.symmetric(
                   horizontal: widget.compact ? 14 : 18,
-                  vertical: widget.compact ? 8.5 : 11.5,
+                  vertical: widget.compact ? 7.5 : 11,
                 ),
                 showShadow: false,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (widget.icon != null) ...[
                       Icon(
@@ -300,7 +296,7 @@ class AmbientAuroraBackground extends StatelessWidget {
   const AmbientAuroraBackground({
     super.key,
     required this.child,
-    this.intensity = 0.28,
+    this.intensity = 0.26,
     this.primaryOverride,
     this.secondaryOverride,
   });
@@ -319,42 +315,23 @@ class AmbientAuroraBackground extends StatelessWidget {
     return Stack(
       children: [
         const Positioned.fill(
-          child: ColoredBox(color: CutiepyColors.obsidian),
+          child: ColoredBox(color: Color(0xFF121212)),
         ),
         Positioned.fill(
           child: IgnorePointer(
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 700),
+              duration: const Duration(milliseconds: 650),
               curve: Curves.easeOutCubic,
               decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: const Alignment(-0.55, -0.85),
-                  radius: 1.25,
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: const Alignment(0, 0.35),
                   colors: [
                     primary.withValues(alpha: intensity),
-                    secondary.withValues(alpha: intensity * 0.40),
+                    secondary.withValues(alpha: intensity * 0.32),
                     Colors.transparent,
                   ],
-                  stops: const [0.0, 0.42, 0.82],
-                ),
-              ),
-            ),
-          ),
-        ),
-        Positioned.fill(
-          child: IgnorePointer(
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 700),
-              curve: Curves.easeOutCubic,
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: const Alignment(0.75, -0.58),
-                  radius: 0.95,
-                  colors: [
-                    secondary.withValues(alpha: intensity * 0.55),
-                    Colors.transparent,
-                  ],
-                  stops: const [0.0, 0.72],
+                  stops: const [0.0, 0.45, 1.0],
                 ),
               ),
             ),
@@ -366,124 +343,184 @@ class AmbientAuroraBackground extends StatelessWidget {
   }
 }
 
-class GlassBottomNavItem {
-  const GlassBottomNavItem({
-    required this.label,
-    required this.icon,
-    required this.activeIcon,
+/// Spotify's iconic `||\` slanted library books icon.
+class SpotifyLibraryIcon extends StatelessWidget {
+  const SpotifyLibraryIcon({
+    super.key,
+    required this.color,
+    this.filled = false,
+    this.size = 24,
   });
 
-  final String label;
-  final IconData icon;
-  final IconData activeIcon;
+  final Color color;
+  final bool filled;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      size: Size.square(size),
+      painter: _SpotifyLibraryPainter(color: color, filled: filled),
+    );
+  }
 }
 
-class GlassBottomNavPill extends StatelessWidget {
-  const GlassBottomNavPill({
+class _SpotifyLibraryPainter extends CustomPainter {
+  _SpotifyLibraryPainter({required this.color, required this.filled});
+  final Color color;
+  final bool filled;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = filled ? 2.6 : 2.1
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+
+    final w = size.width;
+    final h = size.height;
+
+    canvas.drawLine(Offset(w * 0.18, h * 0.16), Offset(w * 0.18, h * 0.84), paint);
+    canvas.drawLine(Offset(w * 0.44, h * 0.16), Offset(w * 0.44, h * 0.84), paint);
+    canvas.drawLine(Offset(w * 0.64, h * 0.18), Offset(w * 0.86, h * 0.82), paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SpotifyLibraryPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.filled != filled;
+}
+
+/// iOS 26 Liquid Glass Split Bottom Navigation Bar matching Spotify / Spotishit:
+/// [ Home  |  Your Library ]   ( Search )
+class SplitLiquidGlassNavBar extends StatelessWidget {
+  const SplitLiquidGlassNavBar({
     super.key,
-    required this.items,
     required this.currentIndex,
     required this.onTap,
   });
 
-  final List<GlassBottomNavItem> items;
+  /// 0 = Home, 1 = Library, 2 = Search
   final int currentIndex;
   final ValueChanged<int> onTap;
 
   @override
   Widget build(BuildContext context) {
     final accent = context.select<SettingsProvider, Color>((s) => s.accentColor);
+    final isSearchActive = currentIndex == 2;
 
-    return GlassContainer(
-      height: 66,
-      borderRadius: 34,
-      padding: const EdgeInsets.all(6),
-      fillOpacity: 0.11,
-      borderOpacity: 0.22,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final slotWidth = constraints.maxWidth / items.length;
-          return Stack(
-            children: [
-              AnimatedPositioned(
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOutBack,
-                left: currentIndex * slotWidth,
-                top: 0,
-                bottom: 0,
-                width: slotWidth,
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(28),
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        accent.withValues(alpha: 0.28),
-                        Colors.white.withValues(alpha: 0.12),
+    return Row(
+      children: [
+        // Left Liquid Glass Pill: Home + Your Library
+        Expanded(
+          child: GlassContainer(
+            height: 60,
+            borderRadius: 30,
+            fillOpacity: 0.11,
+            borderOpacity: 0.20,
+            padding: const EdgeInsets.all(5),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final half = constraints.maxWidth / 2;
+                final showPill = currentIndex == 0 || currentIndex == 1;
+                return Stack(
+                  children: [
+                    if (showPill)
+                      AnimatedPositioned(
+                        duration: const Duration(milliseconds: 280),
+                        curve: Curves.easeOutCubic,
+                        left: currentIndex == 0 ? 0 : half,
+                        top: 0,
+                        bottom: 0,
+                        width: half,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(25),
+                            color: Colors.white.withValues(alpha: 0.13),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.18),
+                              width: 0.7,
+                            ),
+                          ),
+                        ),
+                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _navHit(
+                            onTap: () => onTap(0),
+                            child: Icon(
+                              currentIndex == 0
+                                  ? Icons.home_filled
+                                  : Icons.home_outlined,
+                              size: 26,
+                              color: currentIndex == 0
+                                  ? Colors.white
+                                  : Colors.white.withValues(alpha: 0.65),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: _navHit(
+                            onTap: () => onTap(1),
+                            child: SpotifyLibraryIcon(
+                              size: 23,
+                              filled: currentIndex == 1,
+                              color: currentIndex == 1
+                                  ? Colors.white
+                                  : Colors.white.withValues(alpha: 0.65),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
-                    border: Border.all(
-                      color: accent.withValues(alpha: 0.42),
-                      width: 0.8,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: accent.withValues(alpha: 0.18),
-                        blurRadius: 14,
-                      ),
-                    ],
-                  ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        // Detached Floating Liquid Glass Search Orb (iOS 26 style!)
+        GestureDetector(
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap(2);
+          },
+          child: AnimatedScale(
+            scale: isSearchActive ? 1.04 : 1.0,
+            duration: const Duration(milliseconds: 200),
+            child: GlassContainer(
+              width: 60,
+              height: 60,
+              borderRadius: 30,
+              tintColor: isSearchActive ? accent : Colors.white,
+              fillOpacity: isSearchActive ? 0.20 : 0.11,
+              borderOpacity: isSearchActive ? 0.42 : 0.22,
+              child: Center(
+                child: Icon(
+                  LucideIcons.search,
+                  size: 24,
+                  color: isSearchActive
+                      ? Colors.white
+                      : Colors.white.withValues(alpha: 0.80),
                 ),
               ),
-              Row(
-                children: List.generate(items.length, (i) {
-                  final item = items[i];
-                  final selected = i == currentIndex;
-                  return Expanded(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        onTap(i);
-                      },
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          AnimatedScale(
-                            scale: selected ? 1.08 : 1.0,
-                            duration: const Duration(milliseconds: 220),
-                            child: Icon(
-                              selected ? item.activeIcon : item.icon,
-                              size: 21,
-                              color: selected
-                                  ? Colors.white
-                                  : CutiepyColors.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            item.label,
-                            maxLines: 1,
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight:
-                                  selected ? FontWeight.w700 : FontWeight.w500,
-                              color: selected
-                                  ? Colors.white
-                                  : CutiepyColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }),
-              ),
-            ],
-          );
-        },
-      ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _navHit({required VoidCallback onTap, required Widget child}) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
+      child: Center(child: child),
     );
   }
 }

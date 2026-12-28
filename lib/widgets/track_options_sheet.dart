@@ -201,7 +201,9 @@ class _TrackOptionsSheet extends StatelessWidget {
                   _showAddToPlaylistDialog(context, track);
                 },
               ),
-              if (track.artistId != null && track.source == TrackSource.audius)
+              if (track.artistId != null &&
+                  (track.source == TrackSource.audius ||
+                      track.source == TrackSource.spotify))
                 _optionTile(
                   icon: LucideIcons.userRound,
                   label: 'Go to Artist Discography',
@@ -400,21 +402,21 @@ Future<void> _showAddToPlaylistDialog(BuildContext context, Track track) async {
                     ),
                   ],
                 ),
-                if (library.userPlaylists.isNotEmpty) ...[
+                if (library.allPlaylists.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxHeight: 240),
                     child: ListView.builder(
                       shrinkWrap: true,
-                      itemCount: library.userPlaylists.length,
+                      itemCount: library.allPlaylists.length,
                       itemBuilder: (_, idx) {
-                        final pl = library.userPlaylists[idx];
+                        final pl = library.allPlaylists[idx];
                         return ListTile(
                           leading: ArtworkImage(
                             url: pl.effectiveArtwork,
                             width: 42,
                             height: 42,
-                            borderRadius: 8,
+                            borderRadius: 6,
                             fallbackSeed: pl.name,
                           ),
                           title: Text(
@@ -425,7 +427,7 @@ Future<void> _showAddToPlaylistDialog(BuildContext context, Track track) async {
                             ),
                           ),
                           subtitle: Text(
-                            '${pl.effectiveTrackCount} tracks',
+                            '${pl.isSpotifySynced ? 'Spotify Sync • ' : ''}${pl.effectiveTrackCount} songs',
                             style: const TextStyle(
                               color: CutiepyColors.textSecondary,
                               fontSize: 12,
@@ -440,7 +442,9 @@ Future<void> _showAddToPlaylistDialog(BuildContext context, Track track) async {
                                 SnackBar(
                                   content: Text(
                                     added
-                                        ? 'Added to "${pl.name}"'
+                                        ? (pl.isSpotifySynced
+                                            ? 'Added to "${pl.name}" & synced to Spotify'
+                                            : 'Added to "${pl.name}"')
                                         : 'Already in "${pl.name}"',
                                   ),
                                 ),

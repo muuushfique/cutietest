@@ -11,13 +11,15 @@ import '../services/storage_service.dart';
 import '../services/subsonic_service.dart';
 import 'library_provider.dart';
 import 'settings_provider.dart';
+import 'spotify_provider.dart';
 
 enum SearchSourceFilter {
-  all('All Sources'),
+  all('All'),
+  spotify('Spotify'),
   audius('Audius'),
   archive('Archive FLAC'),
   subsonic('Navidrome'),
-  offline('Offline & Local');
+  offline('Offline');
 
   const SearchSourceFilter(this.label);
   final String label;
@@ -31,12 +33,14 @@ class DiscoveryProvider extends ChangeNotifier {
     required StorageService storage,
     required LibraryProvider library,
     required SettingsProvider settings,
+    required SpotifyProvider spotify,
   })  : _audius = audius,
         _archive = archive,
         _subsonic = subsonic,
         _storage = storage,
         _library = library,
-        _settings = settings {
+        _settings = settings,
+        _spotify = spotify {
     _recentSearches = _storage.loadRecentSearches();
     loadHomeFeed();
   }
@@ -47,6 +51,7 @@ class DiscoveryProvider extends ChangeNotifier {
   final StorageService _storage;
   final LibraryProvider _library;
   final SettingsProvider _settings;
+  final SpotifyProvider _spotify;
 
   static const List<String> homeGenres = [
     'All',
@@ -203,6 +208,10 @@ class DiscoveryProvider extends ChangeNotifier {
       return _library.filterUnblocked(playlist.tracks);
     }
     switch (playlist.source) {
+      case TrackSource.spotify:
+        return _library.filterUnblocked(
+          await _spotify.getPlaylistTracks(playlist),
+        );
       case TrackSource.audius:
         return _library.filterUnblocked(
           await _audius.getPlaylistTracks(playlist.id),
@@ -221,6 +230,18 @@ class DiscoveryProvider extends ChangeNotifier {
   }
 
   Future<ArtistDiscography> loadArtistDiscography(String artistId) async {
+    if (artistId.startsWith('spotify_artist_') && _spotify.isConnected) {
+      final sp = await _spotify.getArtistDiscography(artistId);
+      if (sp != null) {
+        return ArtistDiscography(
+          profile: sp.profile,
+          popularTracks: _library.filterUnblocked(sp.popularTracks),
+          albums: sp.albums,
+          singlesAndEps: _library.filterUnblocked(sp.singlesAndEps),
+          allChronological: _library.filterUnblocked(sp.allChronological),
+        );
+      }
+    }
     final discography = await _audius.getArtistDiscography(artistId);
     return ArtistDiscography(
       profile: discography.profile,
@@ -284,6 +305,20 @@ class DiscoveryProvider extends ChangeNotifier {
     }
 
     final remoteTasks = <Future<void>>[];
+
+    if (!_settings.settings.offlineModeOnly &&
+        _spotify.isConnected &&
+        (_searchFilter == SearchSourceFilter.all ||
+            _searchFilter == SearchSourceFilter.spotify)) {
+      remoteTasks.add(() async {
+        try {
+          final sp = await _spotify.searchSpotify(q);
+          tracks.insertAll(0, sp.tracks);
+          playlists.insertAll(0, sp.playlists);
+          artists.insertAll(0, sp.artists);
+        } catch (_) {}
+      }());
+    }
 
     if (!_settings.settings.offlineModeOnly &&
         (_searchFilter == SearchSourceFilter.all ||

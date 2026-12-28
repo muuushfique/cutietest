@@ -201,15 +201,8 @@ jobs:
             - **iOS (Unsigned IPA for AltStore / SideStore / Sideloadly / TrollStore):** `Cutiepy-iOS-unsigned.ipa`
 
             ### Highlights
+            - **Official Spotify Sign-In (OAuth 2.0 PKCE) & Two-Way Sync** — sign in to access your real Spotify playlists, Liked Songs, Recently Played, Top Tracks, Top Artists, and full Spotify catalog search; creating playlists, adding songs, and liking tracks sync directly back to your Spotify account
+            - **Authentic Spotify × iOS 26 Liquid Glass UI** — split floating frosted-glass bottom bar (`[Home | Library]` + detached floating `Search` orb), compact 2×4 Spotify Home grid, tilted-cover "Browse all" Search cards, Spotify-style Playlist hero & Now Playing with inline Lyrics card, and depth-of-field blurred full-screen synced lyrics
             - **Zero Ads & Unlimited Skips** — instant streaming & swipe-to-skip with no restrictions
-            - **Obsidian Liquid Glass UI** — Spotify-familiar dark layout elevated with floating iOS-style frosted glass navigation, floating mini-player, and dynamic album-art ambient aurora glow
-            - **Multi-Source Hi-Res Audio** — built-in **Audius** (320 kbps + lossless WAV/FLAC masters), **Internet Archive Lossless FLAC Vault** (16-bit & 24-bit FLAC), **Navidrome / OpenSubsonic** self-hosted server support (`format=raw` lossless), and **Local Device Hi-Res Audio** (FLAC, WAV, ALAC, OGG, MP3)
-            - **Offline Downloads** — one-tap track & batch playlist downloads for offline playback
-            - **Reddit-Inspired Power Features**:
-              - 100% Pure Music UI (zero podcasts, audiobooks, or TikTok video feed clutter)
-              - Dedicated **Play Next** priority queue, drag-to-reorder, swipe-to-remove, multi-select bulk remove, and one-tap **Clear Queue**
-              - True unbiased **Fisher–Yates Shuffle** (no forced Smart Shuffle hijacking)
-              - **Song-Level Blocking** (hide individual tracks from shuffles & feeds)
-              - **Unlimited Pins**, clean **Artist Discography** tabs, and **Sort by Release Year**
-              - Time-synced lyrics via **LRCLIB** (tap any line to seek!)
-              - **10-Band Studio EQ**, smooth **Crossfade**, **Sleep Timer**, and **Smart Cache Manager**
+            - **Smart Multi-Source Hi-Res Audio** — resolves Spotify tracks & open catalogs across **Local Hi-Res Files** (FLAC, WAV, ALAC, MP3), **Navidrome / OpenSubsonic** (`format=raw` lossless), **Audius** (320 kbps & lossless WAV/FLAC masters), and **Internet Archive Lossless FLAC Vault** (16-bit & 24-bit FLAC)
+            - **Offline Downloads & Reddit-Inspired Power Features** — Play Next priority queue, drag-to-reorder, multi-select bulk remove, Clear Queue, True Fisher–Yates Shuffle, Song-Level Blocking, Unlimited Pins, Sort by Release Year, 10-Band EQ, Crossfade, Sleep Timer, and Smart Cache Manager

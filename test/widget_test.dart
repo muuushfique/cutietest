@@ -1,8 +1,10 @@
 import 'package:cutiepy/models/app_settings.dart';
+import 'package:cutiepy/models/spotify_session.dart';
 import 'package:cutiepy/models/subsonic_config.dart';
 import 'package:cutiepy/models/track.dart';
 import 'package:cutiepy/services/download_service.dart';
 import 'package:cutiepy/services/lyrics_service.dart';
+import 'package:cutiepy/services/spotify_service.dart';
 import 'package:cutiepy/services/storage_service.dart';
 import 'package:cutiepy/state/library_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -191,6 +193,40 @@ void main() {
 
       expect(DownloadService.formatBytes(1536), '1.5 KB');
       expect(DownloadService.formatBytes(1024 * 1024 * 12), '12.0 MB');
+    });
+
+    test('generates valid Spotify PKCE challenge and extracts playlist IDs', () {
+      final sp = SpotifyService();
+      final verifier = sp.generateCodeVerifier();
+      final challenge = sp.buildCodeChallenge(verifier);
+      expect(verifier.length, 64);
+      expect(challenge.isNotEmpty, isTrue);
+      expect(challenge.contains('='), isFalse);
+
+      expect(
+        SpotifyService.extractPlaylistIdFromUrl(
+          'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=abc123',
+        ),
+        '37i9dQZF1DXcBWIGoYBM5M',
+      );
+      expect(
+        SpotifyService.extractPlaylistIdFromUrl(
+          'spotify:playlist:37i9dQZF1DXcBWIGoYBM5M',
+        ),
+        '37i9dQZF1DXcBWIGoYBM5M',
+      );
+
+      const session = SpotifySession(
+        clientId: 'abc123',
+        accessToken: 'tok',
+        refreshToken: 'ref',
+        profile: SpotifyUserProfile(id: 'u1', displayName: 'Mushfique'),
+        twoWaySyncEnabled: true,
+      );
+      final restored = SpotifySession.fromJson(session.toJson());
+      expect(restored.isConnected, isTrue);
+      expect(restored.profile?.displayName, 'Mushfique');
+      expect(restored.twoWaySyncEnabled, isTrue);
     });
   });
 }

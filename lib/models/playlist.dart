@@ -11,6 +11,8 @@ class CutiepyPlaylist {
     this.creatorName,
     this.isAlbum = false,
     this.isUserCreated = false,
+    this.isSpotifySynced = false,
+    this.spotifyId,
     this.releaseYear,
     this.trackCount,
     this.tracks = const [],
@@ -26,6 +28,8 @@ class CutiepyPlaylist {
   final String? creatorName;
   final bool isAlbum;
   final bool isUserCreated;
+  final bool isSpotifySynced;
+  final String? spotifyId;
   final int? releaseYear;
   final int? trackCount;
   final List<Track> tracks;
@@ -47,6 +51,8 @@ class CutiepyPlaylist {
     String? creatorName,
     bool? isAlbum,
     bool? isUserCreated,
+    bool? isSpotifySynced,
+    String? spotifyId,
     int? releaseYear,
     int? trackCount,
     List<Track>? tracks,
@@ -62,6 +68,8 @@ class CutiepyPlaylist {
       creatorName: creatorName ?? this.creatorName,
       isAlbum: isAlbum ?? this.isAlbum,
       isUserCreated: isUserCreated ?? this.isUserCreated,
+      isSpotifySynced: isSpotifySynced ?? this.isSpotifySynced,
+      spotifyId: spotifyId ?? this.spotifyId,
       releaseYear: releaseYear ?? this.releaseYear,
       trackCount: trackCount ?? this.trackCount,
       tracks: tracks ?? this.tracks,
@@ -79,6 +87,8 @@ class CutiepyPlaylist {
         'creatorName': creatorName,
         'isAlbum': isAlbum,
         'isUserCreated': isUserCreated,
+        'isSpotifySynced': isSpotifySynced,
+        'spotifyId': spotifyId,
         'releaseYear': releaseYear,
         'trackCount': trackCount,
         'tracks': tracks.map((t) => t.toJson()).toList(),
@@ -96,6 +106,8 @@ class CutiepyPlaylist {
       creatorName: json['creatorName']?.toString(),
       isAlbum: json['isAlbum'] == true,
       isUserCreated: json['isUserCreated'] == true,
+      isSpotifySynced: json['isSpotifySynced'] == true,
+      spotifyId: json['spotifyId']?.toString(),
       releaseYear: (json['releaseYear'] as num?)?.toInt(),
       trackCount: (json['trackCount'] as num?)?.toInt(),
       tracks: (json['tracks'] as List<dynamic>?)

@@ -7,12 +7,15 @@ import 'services/audius_service.dart';
 import 'services/cutiepy_audio_handler.dart';
 import 'services/download_service.dart';
 import 'services/lyrics_service.dart';
+import 'services/spotify_service.dart';
 import 'services/storage_service.dart';
 import 'services/subsonic_service.dart';
+import 'services/track_matcher_service.dart';
 import 'state/discovery_provider.dart';
 import 'state/library_provider.dart';
 import 'state/player_provider.dart';
 import 'state/settings_provider.dart';
+import 'state/spotify_provider.dart';
 import 'theme/cutiepy_theme.dart';
 
 class CutiepyApp extends StatelessWidget {
@@ -25,6 +28,7 @@ class CutiepyApp extends StatelessWidget {
     this.subsonicService,
     this.lyricsService,
     this.downloadService,
+    this.spotifyService,
   });
 
   final StorageService storageService;
@@ -34,6 +38,7 @@ class CutiepyApp extends StatelessWidget {
   final SubsonicService? subsonicService;
   final LyricsService? lyricsService;
   final DownloadService? downloadService;
+  final SpotifyService? spotifyService;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +47,8 @@ class CutiepyApp extends StatelessWidget {
     final subsonic = subsonicService ?? SubsonicService();
     final lyrics = lyricsService ?? LyricsService();
     final downloads = downloadService ?? DownloadService();
+    final spotify = spotifyService ?? SpotifyService();
+    final matcher = TrackMatcherService(audius: audius, subsonic: subsonic);
 
     return MultiProvider(
       providers: [
@@ -53,12 +60,21 @@ class CutiepyApp extends StatelessWidget {
             audioHandler: audioHandler,
           ),
         ),
+        ChangeNotifierProvider<SpotifyProvider>(
+          create: (_) => SpotifyProvider(
+            spotify: spotify,
+            storage: storageService,
+          ),
+        ),
         ChangeNotifierProvider<LibraryProvider>(
           create: (ctx) => LibraryProvider(
             storage: storageService,
             downloads: downloads,
             onStorageChanged: () =>
                 ctx.read<SettingsProvider>().refreshStorageStats(),
+            spotify: ctx.read<SpotifyProvider>(),
+            matcher: matcher,
+            settings: ctx.read<SettingsProvider>(),
           ),
         ),
         ChangeNotifierProvider<PlayerProvider>(
@@ -67,6 +83,7 @@ class CutiepyApp extends StatelessWidget {
             lyricsService: lyrics,
             library: ctx.read<LibraryProvider>(),
             settings: ctx.read<SettingsProvider>(),
+            matcher: matcher,
           ),
         ),
         ChangeNotifierProvider<DiscoveryProvider>(
@@ -77,6 +94,7 @@ class CutiepyApp extends StatelessWidget {
             storage: storageService,
             library: ctx.read<LibraryProvider>(),
             settings: ctx.read<SettingsProvider>(),
+            spotify: ctx.read<SpotifyProvider>(),
           ),
         ),
       ],

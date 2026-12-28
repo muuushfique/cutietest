@@ -10,6 +10,7 @@ import '../models/lyric_line.dart';
 import '../models/track.dart';
 import '../services/cutiepy_audio_handler.dart';
 import '../services/lyrics_service.dart';
+import '../services/track_matcher_service.dart';
 import 'library_provider.dart';
 import 'settings_provider.dart';
 
@@ -21,10 +22,12 @@ class PlayerProvider extends ChangeNotifier {
     required LyricsService lyricsService,
     required LibraryProvider library,
     required SettingsProvider settings,
+    required TrackMatcherService matcher,
   })  : _audioHandler = audioHandler,
         _lyricsService = lyricsService,
         _library = library,
-        _settings = settings {
+        _settings = settings,
+        _matcher = matcher {
     _bindAudioStreams();
   }
 
@@ -32,6 +35,7 @@ class PlayerProvider extends ChangeNotifier {
   final LyricsService _lyricsService;
   final LibraryProvider _library;
   final SettingsProvider _settings;
+  final TrackMatcherService _matcher;
   final Random _random = Random();
 
   Track? _currentTrack;
@@ -413,14 +417,26 @@ class PlayerProvider extends ChangeNotifier {
 
     try {
       final offlinePath = _library.offlinePathFor(track.id);
+      var playable = track;
+      if (offlinePath == null &&
+          (track.source == TrackSource.spotify || track.streamUrl.isEmpty)) {
+        playable = await _matcher.resolvePlayableTrack(
+          track,
+          offlineTracks: _library.allOfflineTracks,
+          subsonicConfig: _settings.subsonicConfig,
+        );
+        if (_currentTrack?.id != track.id) return;
+        _currentTrack = playable;
+        notifyListeners();
+      }
       if (fadeIn) {
         await _audioHandler.setVolume(0.12);
       } else {
         await _audioHandler.setVolume(1.0);
       }
       await _audioHandler.playTrack(
-        track,
-        offlineLocalPath: offlinePath,
+        playable,
+        offlineLocalPath: offlinePath ?? playable.localFilePath,
         playbackSpeed: _settings.settings.playbackSpeed,
         preferLosslessStream:
             _settings.settings.streamingQuality == StreamingQualityPref.maxHiRes,

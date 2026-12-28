@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/app_settings.dart';
 import '../models/playlist.dart';
+import '../models/spotify_session.dart';
 import '../models/subsonic_config.dart';
 import '../models/track.dart';
 
@@ -21,6 +22,9 @@ class StorageService {
   static const _kRecentSearches = 'cutiepy_recent_searches_v1';
   static const _kSettings = 'cutiepy_settings_v1';
   static const _kSubsonic = 'cutiepy_subsonic_v1';
+  static const _kSpotifySession = 'cutiepy_spotify_session_v1';
+  static const _kSpotifyPkceVerifier = 'cutiepy_spotify_pkce_verifier_v1';
+  static const _kSpotifyPkceState = 'cutiepy_spotify_pkce_state_v1';
 
   List<Track> loadTracks(String key) {
     final raw = _prefs.getString(key);
@@ -121,5 +125,41 @@ class StorageService {
 
   Future<void> saveSubsonicConfig(SubsonicConfig config) async {
     await _prefs.setString(_kSubsonic, jsonEncode(config.toJson()));
+  }
+
+  SpotifySession loadSpotifySession() {
+    final raw = _prefs.getString(_kSpotifySession);
+    if (raw == null || raw.isEmpty) return const SpotifySession();
+    try {
+      return SpotifySession.fromJson(
+        Map<String, dynamic>.from(jsonDecode(raw) as Map),
+      );
+    } catch (_) {
+      return const SpotifySession();
+    }
+  }
+
+  Future<void> saveSpotifySession(SpotifySession session) async {
+    await _prefs.setString(_kSpotifySession, jsonEncode(session.toJson()));
+  }
+
+  Future<void> savePendingSpotifyPkce({
+    required String verifier,
+    required String state,
+  }) async {
+    await _prefs.setString(_kSpotifyPkceVerifier, verifier);
+    await _prefs.setString(_kSpotifyPkceState, state);
+  }
+
+  ({String? verifier, String? state}) loadPendingSpotifyPkce() {
+    return (
+      verifier: _prefs.getString(_kSpotifyPkceVerifier),
+      state: _prefs.getString(_kSpotifyPkceState),
+    );
+  }
+
+  Future<void> clearPendingSpotifyPkce() async {
+    await _prefs.remove(_kSpotifyPkceVerifier);
+    await _prefs.remove(_kSpotifyPkceState);
   }
 }
