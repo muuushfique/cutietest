@@ -36,6 +36,20 @@ class _SearchScreenState extends State<SearchScreen> {
     IconData icon,
   })>[
     (
+      title: 'Bangla Hits',
+      query: 'Coke Studio Bangla',
+      color: Color(0xFF006A4E),
+      cardAccent: Color(0xFFF42A41),
+      icon: LucideIcons.music2,
+    ),
+    (
+      title: 'Bangla Rock',
+      query: 'Artcell Warfaze',
+      color: Color(0xFFB91C1C),
+      cardAccent: Color(0xFFFBBF24),
+      icon: LucideIcons.guitar,
+    ),
+    (
       title: 'Music',
       query: 'top hits',
       color: Color(0xFFDC148C),

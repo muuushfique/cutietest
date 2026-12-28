@@ -17,7 +17,10 @@ class SpotifyProvider extends ChangeNotifier {
     required StorageService storage,
   })  : _spotify = spotify,
         _storage = storage {
-    _session = _storage.loadSpotifySession();
+    final loaded = _storage.loadSpotifySession();
+    _session = loaded.clientId.isEmpty && SpotifyService.defaultClientId.isNotEmpty
+        ? loaded.copyWith(clientId: SpotifyService.defaultClientId)
+        : loaded;
     _initDeepLinkListener();
     if (_session.isConnected) {
       syncAllData();

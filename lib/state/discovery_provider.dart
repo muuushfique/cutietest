@@ -7,6 +7,7 @@ import '../models/playlist.dart';
 import '../models/track.dart';
 import '../services/archive_service.dart';
 import '../services/audius_service.dart';
+import '../services/global_catalog_service.dart';
 import '../services/storage_service.dart';
 import '../services/subsonic_service.dart';
 import 'library_provider.dart';
@@ -16,6 +17,7 @@ import 'spotify_provider.dart';
 enum SearchSourceFilter {
   all('All'),
   spotify('Spotify'),
+  global('Global & Bangla'),
   audius('Audius'),
   archive('Archive FLAC'),
   subsonic('Navidrome'),
@@ -30,6 +32,7 @@ class DiscoveryProvider extends ChangeNotifier {
     required AudiusService audius,
     required ArchiveService archive,
     required SubsonicService subsonic,
+    required GlobalCatalogService globalCatalog,
     required StorageService storage,
     required LibraryProvider library,
     required SettingsProvider settings,
@@ -37,6 +40,7 @@ class DiscoveryProvider extends ChangeNotifier {
   })  : _audius = audius,
         _archive = archive,
         _subsonic = subsonic,
+        _globalCatalog = globalCatalog,
         _storage = storage,
         _library = library,
         _settings = settings,
@@ -48,6 +52,7 @@ class DiscoveryProvider extends ChangeNotifier {
   final AudiusService _audius;
   final ArchiveService _archive;
   final SubsonicService _subsonic;
+  final GlobalCatalogService _globalCatalog;
   final StorageService _storage;
   final LibraryProvider _library;
   final SettingsProvider _settings;
@@ -79,6 +84,7 @@ class DiscoveryProvider extends ChangeNotifier {
 
   bool _loadingSubsonic = false;
   List<CutiepyPlaylist> _subsonicAlbums = [];
+  List<Track> _banglaRadioStations = [];
 
   // Search state
   String _searchQuery = '';
@@ -105,6 +111,7 @@ class DiscoveryProvider extends ChangeNotifier {
 
   bool get loadingSubsonic => _loadingSubsonic;
   List<CutiepyPlaylist> get subsonicAlbums => List.unmodifiable(_subsonicAlbums);
+  List<Track> get banglaRadioStations => List.unmodifiable(_banglaRadioStations);
 
   String get searchQuery => _searchQuery;
   SearchSourceFilter get searchFilter => _searchFilter;
@@ -123,6 +130,7 @@ class DiscoveryProvider extends ChangeNotifier {
 
     final tasks = <Future<void>>[
       _loadAudiusHome(),
+      _loadBanglaRadio(),
       if (_settings.settings.enableInternetArchive) loadArchiveFeatured(),
       if (_settings.subsonicConfig.isConfigured) refreshSubsonicAlbums(),
     ];
@@ -130,6 +138,13 @@ class DiscoveryProvider extends ChangeNotifier {
     await Future.wait(tasks);
     _loadingHome = false;
     notifyListeners();
+  }
+
+  Future<void> _loadBanglaRadio() async {
+    try {
+      _banglaRadioStations = await _globalCatalog.getBanglaLiveRadio(limit: 8);
+      notifyListeners();
+    } catch (_) {}
   }
 
   Future<void> _loadAudiusHome() async {
@@ -212,6 +227,12 @@ class DiscoveryProvider extends ChangeNotifier {
         return _library.filterUnblocked(
           await _spotify.getPlaylistTracks(playlist),
         );
+      case TrackSource.globalCatalog:
+        return _library.filterUnblocked(
+          await _globalCatalog.getAlbumTracks(playlist.id),
+        );
+      case TrackSource.liveRadio:
+        return _library.filterUnblocked(playlist.tracks);
       case TrackSource.audius:
         return _library.filterUnblocked(
           await _audius.getPlaylistTracks(playlist.id),
@@ -304,6 +325,25 @@ class DiscoveryProvider extends ChangeNotifier {
       }
     }
 
+    void publishPartial({bool done = false}) {
+      if (_searchQuery != q) return;
+      final uniqueTracks = <String, Track>{};
+      for (final t in tracks) {
+        uniqueTracks.putIfAbsent(t.id, () => t);
+      }
+      _searchTracks = uniqueTracks.values.toList();
+      _searchPlaylists = List<CutiepyPlaylist>.from(playlists);
+      _searchArtists = List<ArtistProfile>.from(artists);
+      if (done || _searchTracks.isNotEmpty || _searchPlaylists.isNotEmpty) {
+        _searching = false;
+      }
+      notifyListeners();
+    }
+
+    if (tracks.isNotEmpty) {
+      publishPartial();
+    }
+
     final remoteTasks = <Future<void>>[];
 
     if (!_settings.settings.offlineModeOnly &&
@@ -316,6 +356,23 @@ class DiscoveryProvider extends ChangeNotifier {
           tracks.insertAll(0, sp.tracks);
           playlists.insertAll(0, sp.playlists);
           artists.insertAll(0, sp.artists);
+          publishPartial();
+        } catch (_) {}
+      }());
+    }
+
+    if (!_settings.settings.offlineModeOnly &&
+        (_searchFilter == SearchSourceFilter.all ||
+            _searchFilter == SearchSourceFilter.global)) {
+      remoteTasks.add(() async {
+        try {
+          final res = await Future.wait<dynamic>([
+            _globalCatalog.searchSongs(q, limit: 25),
+            _globalCatalog.searchAlbums(q, limit: 10),
+          ]);
+          tracks.addAll(res[0] as List<Track>);
+          playlists.addAll(res[1] as List<CutiepyPlaylist>);
+          publishPartial();
         } catch (_) {}
       }());
     }
@@ -333,6 +390,7 @@ class DiscoveryProvider extends ChangeNotifier {
           tracks.addAll(res[0] as List<Track>);
           playlists.addAll(res[1] as List<CutiepyPlaylist>);
           artists.addAll(res[2] as List<ArtistProfile>);
+          publishPartial();
         } catch (_) {}
       }());
     }
@@ -343,8 +401,11 @@ class DiscoveryProvider extends ChangeNotifier {
             _searchFilter == SearchSourceFilter.archive)) {
       remoteTasks.add(() async {
         try {
-          final archAlbums = await _archive.searchLosslessAlbums(q, limit: 8);
+          final archAlbums = await _archive
+              .searchLosslessAlbums(q, limit: 8)
+              .timeout(const Duration(seconds: 4));
           playlists.addAll(archAlbums);
+          publishPartial();
         } catch (_) {}
       }());
     }
@@ -358,25 +419,13 @@ class DiscoveryProvider extends ChangeNotifier {
           final subRes = await _subsonic.search(_settings.subsonicConfig, q);
           tracks.insertAll(0, subRes.tracks);
           playlists.insertAll(0, subRes.albums);
+          publishPartial();
         } catch (_) {}
       }());
     }
 
     await Future.wait(remoteTasks);
-
-    // Deduplicate tracks by ID while keeping offline/hi-res first
-    final uniqueTracks = <String, Track>{};
-    for (final t in tracks) {
-      uniqueTracks.putIfAbsent(t.id, () => t);
-    }
-
-    if (_searchQuery == q) {
-      _searchTracks = uniqueTracks.values.toList();
-      _searchPlaylists = playlists;
-      _searchArtists = artists;
-      _searching = false;
-      notifyListeners();
-    }
+    publishPartial(done: true);
   }
 
   Future<void> clearRecentSearches() async {

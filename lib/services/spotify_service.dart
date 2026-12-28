@@ -34,11 +34,16 @@ class SpotifyService {
   final http.Client _client;
   final Random _random = Random.secure();
 
+  static const String defaultClientId =
+      String.fromEnvironment('SPOTIFY_CLIENT_ID', defaultValue: '');
+
   static String get redirectUri {
     if (kIsWeb) {
       final base = Uri.base;
+      // Spotify strictly blocks "localhost" and requires explicit IPv4 "127.0.0.1"
+      final host = base.host == 'localhost' ? '127.0.0.1' : base.host;
       final port = base.hasPort ? ':${base.port}' : '';
-      return '${base.scheme}://${base.host}$port/';
+      return '${base.scheme}://$host$port/';
     }
     return 'cutiepy://callback';
   }

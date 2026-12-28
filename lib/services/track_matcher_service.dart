@@ -23,8 +23,10 @@ class TrackMatcherService {
     required List<Track> offlineTracks,
     required SubsonicConfig subsonicConfig,
   }) async {
-    // Non-Spotify tracks already carry direct playable streams or local paths
-    if (track.source != TrackSource.spotify && track.streamUrl.isNotEmpty) {
+    // Direct playable streams (Audius, Archive FLAC, Navidrome, Local, Live Radio)
+    if (track.source != TrackSource.spotify &&
+        track.source != TrackSource.globalCatalog &&
+        track.streamUrl.isNotEmpty) {
       return track;
     }
 
@@ -102,13 +104,15 @@ class TrackMatcherService {
       }
     } catch (_) {}
 
-    // 4. Graceful fallback to official Spotify preview URL when available
+    // 4. Graceful fallback to official preview URL when available
     if (track.previewUrl != null && track.previewUrl!.isNotEmpty) {
       final preview = track.copyWith(
         streamUrl: track.previewUrl!,
         format: 'PREVIEW',
-        bitrateKbps: 128,
-        resolvedFromSource: 'Spotify Preview',
+        bitrateKbps: 256,
+        resolvedFromSource: track.source == TrackSource.spotify
+            ? 'Spotify Preview'
+            : '30s Official Preview',
       );
       _resolvedCache[track.id] = preview;
       return preview;

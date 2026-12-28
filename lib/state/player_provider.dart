@@ -419,7 +419,9 @@ class PlayerProvider extends ChangeNotifier {
       final offlinePath = _library.offlinePathFor(track.id);
       var playable = track;
       if (offlinePath == null &&
-          (track.source == TrackSource.spotify || track.streamUrl.isEmpty)) {
+          (track.source == TrackSource.spotify ||
+              track.source == TrackSource.globalCatalog ||
+              track.streamUrl.isEmpty)) {
         playable = await _matcher.resolvePlayableTrack(
           track,
           offlineTracks: _library.allOfflineTracks,

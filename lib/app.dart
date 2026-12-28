@@ -6,6 +6,7 @@ import 'services/archive_service.dart';
 import 'services/audius_service.dart';
 import 'services/cutiepy_audio_handler.dart';
 import 'services/download_service.dart';
+import 'services/global_catalog_service.dart';
 import 'services/lyrics_service.dart';
 import 'services/spotify_service.dart';
 import 'services/storage_service.dart';
@@ -48,6 +49,7 @@ class CutiepyApp extends StatelessWidget {
     final lyrics = lyricsService ?? LyricsService();
     final downloads = downloadService ?? DownloadService();
     final spotify = spotifyService ?? SpotifyService();
+    final globalCatalog = GlobalCatalogService();
     final matcher = TrackMatcherService(audius: audius, subsonic: subsonic);
 
     return MultiProvider(
@@ -91,6 +93,7 @@ class CutiepyApp extends StatelessWidget {
             audius: audius,
             archive: archive,
             subsonic: subsonic,
+            globalCatalog: globalCatalog,
             storage: storageService,
             library: ctx.read<LibraryProvider>(),
             settings: ctx.read<SettingsProvider>(),

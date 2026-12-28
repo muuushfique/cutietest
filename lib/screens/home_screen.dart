@@ -587,6 +587,85 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
 
+          // Bangla Live Radio (Full-length live ad-free Bangla stations!)
+          if (discovery.banglaRadioStations.isNotEmpty &&
+              _topFilter != 'Lossless') ...[
+            _sectionTitle('Bangla live radio'),
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: 152,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: discovery.banglaRadioStations.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
+                  itemBuilder: (context, idx) {
+                    final station = discovery.banglaRadioStations[idx];
+                    return GestureDetector(
+                      onTap: () => player.playTracks(
+                        discovery.banglaRadioStations,
+                        startIndex: idx,
+                        context: 'Bangla Live Radio',
+                      ),
+                      child: SizedBox(
+                        width: 112,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Stack(
+                              children: [
+                                ArtworkImage(
+                                  url: station.artworkUrl,
+                                  width: 112,
+                                  height: 112,
+                                  borderRadius: 10,
+                                  fallbackSeed: station.title,
+                                ),
+                                Positioned(
+                                  top: 6,
+                                  left: 6,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFE11D48),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: const Text(
+                                      'LIVE',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              station.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
+
           // Lossless FLAC Vault
           if (discovery.archiveAlbums.isNotEmpty || _topFilter == 'Lossless') ...[
             _sectionTitle(

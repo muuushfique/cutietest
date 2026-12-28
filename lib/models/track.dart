@@ -1,5 +1,7 @@
 enum TrackSource {
   spotify('Spotify'),
+  globalCatalog('Global Catalog'),
+  liveRadio('Live Radio'),
   audius('Audius'),
   internetArchive('Archive FLAC'),
   subsonic('Navidrome'),

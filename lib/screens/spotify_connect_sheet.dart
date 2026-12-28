@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../state/spotify_provider.dart';
 import '../theme/cutiepy_theme.dart';
@@ -29,6 +30,7 @@ class _SpotifyConnectSheetState extends State<_SpotifyConnectSheet> {
   final TextEditingController _manualCtrl = TextEditingController();
   final TextEditingController _importUrlCtrl = TextEditingController();
   bool _showManualFallback = false;
+  bool _showSetupFields = false;
 
   static const Color _spotifyGreen = Color(0xFF1ED760);
 
@@ -37,6 +39,7 @@ class _SpotifyConnectSheetState extends State<_SpotifyConnectSheet> {
     super.initState();
     final sp = context.read<SpotifyProvider>();
     _clientIdCtrl = TextEditingController(text: sp.session.clientId);
+    _showSetupFields = sp.session.clientId.trim().isEmpty;
   }
 
   @override
@@ -278,101 +281,172 @@ class _SpotifyConnectSheetState extends State<_SpotifyConnectSheet> {
                   ],
                 ),
               ] else ...[
-                // OAuth PKCE Setup & Sign-In Flow
-                GlassContainer(
-                  borderRadius: 18,
-                  padding: const EdgeInsets.all(14),
-                  showShadow: false,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Quick Official Spotify OAuth Setup (30 sec)',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13.5,
+                // Clean 1-Tap Official Spotify Login Banner (Supports Email/Password, Google, Apple, Facebook!)
+                if (!_showSetupFields) ...[
+                  GlassContainer(
+                    borderRadius: 18,
+                    padding: const EdgeInsets.all(16),
+                    showShadow: false,
+                    child: const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Sign in via Spotify\'s Official Login Page',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      const Text(
-                        '1. Open developer.spotify.com/dashboard and create an app.\n'
-                        '2. Add this Redirect URI in your Spotify app settings:\n'
-                        '3. Copy your Client ID below and tap Sign in with Spotify.',
+                        SizedBox(height: 6),
+                        Text(
+                          'Supports Email & Password, Continue with Google, Continue with Apple, and Continue with Facebook — directly on accounts.spotify.com.',
+                          style: TextStyle(
+                            color: CutiepyColors.textSecondary,
+                            fontSize: 12.5,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    width: double.infinity,
+                    child: GlassPillButton(
+                      label: sp.authenticating
+                          ? 'Opening Spotify Login...'
+                          : 'Continue with Spotify (Email / Google / Apple)',
+                      icon: LucideIcons.logIn,
+                      primary: true,
+                      accentOverride: _spotifyGreen,
+                      onTap: sp.authenticating
+                          ? null
+                          : () => sp.startSpotifySignIn(_clientIdCtrl.text),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Center(
+                    child: TextButton(
+                      onPressed: () => setState(() => _showSetupFields = true),
+                      child: const Text(
+                        'Change Spotify Client ID / Redirect URI',
                         style: TextStyle(
                           color: CutiepyColors.textSecondary,
-                          fontSize: 12,
-                          height: 1.45,
+                          fontSize: 12.5,
                         ),
                       ),
-                      const SizedBox(height: 10),
-                      GestureDetector(
-                        onTap: () {
-                          Clipboard.setData(ClipboardData(text: sp.redirectUri));
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('Copied Redirect URI: ${sp.redirectUri}'),
-                            ),
-                          );
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 9,
+                    ),
+                  ),
+                ] else ...[
+                  // One-time Client ID setup (needed once per Spotify Developer app; after saving, sign-in is 1-tap!)
+                  GlassContainer(
+                    borderRadius: 18,
+                    padding: const EdgeInsets.all(14),
+                    showShadow: false,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'One-Time Spotify App Setup (Then 1-Tap Sign-In Forever)',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13.5,
                           ),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.35),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: _spotifyGreen.withValues(alpha: 0.45),
-                            ),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Spotify\'s official login page supports Email/Password, Google, Apple & Facebook. To authorize your personal build once:\n'
+                          '1. Open Spotify Developer Dashboard → Create App (choose "Web API").\n'
+                          '2. Add this exact Redirect URI (Spotify requires 127.0.0.1, never localhost):\n'
+                          '3. Paste your Client ID below — after this, sign-in is 1 tap!',
+                          style: TextStyle(
+                            color: CutiepyColors.textSecondary,
+                            fontSize: 12,
+                            height: 1.45,
                           ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  sp.redirectUri,
-                                  style: const TextStyle(
-                                    color: _spotifyGreen,
-                                    fontFamily: 'monospace',
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
+                        ),
+                        const SizedBox(height: 10),
+                        GestureDetector(
+                          onTap: () {
+                            Clipboard.setData(ClipboardData(text: sp.redirectUri));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content:
+                                    Text('Copied Redirect URI: ${sp.redirectUri}'),
+                              ),
+                            );
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 9,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.35),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: _spotifyGreen.withValues(alpha: 0.45),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    sp.redirectUri,
+                                    style: const TextStyle(
+                                      color: _spotifyGreen,
+                                      fontFamily: 'monospace',
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const Icon(
-                                LucideIcons.copy,
-                                size: 15,
-                                color: _spotifyGreen,
-                              ),
-                            ],
+                                const Icon(
+                                  LucideIcons.copy,
+                                  size: 15,
+                                  color: _spotifyGreen,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 10),
+                        GlassPillButton(
+                          label: 'Open Spotify Developer Dashboard',
+                          icon: LucideIcons.externalLink,
+                          compact: true,
+                          onTap: () => launchUrl(
+                            Uri.parse('https://developer.spotify.com/dashboard'),
+                            mode: LaunchMode.externalApplication,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 14),
-                _inputField(
-                  controller: _clientIdCtrl,
-                  hint: 'Paste your Spotify Client ID (32-char hex)',
-                  label: 'Spotify Client ID',
-                ),
-                const SizedBox(height: 14),
-                SizedBox(
-                  width: double.infinity,
-                  child: GlassPillButton(
-                    label: sp.authenticating
-                        ? 'Signing in to Spotify...'
-                        : 'Sign in with Spotify',
-                    icon: LucideIcons.logIn,
-                    primary: true,
-                    accentOverride: _spotifyGreen,
-                    onTap: sp.authenticating
-                        ? null
-                        : () => sp.startSpotifySignIn(_clientIdCtrl.text),
+                  const SizedBox(height: 14),
+                  _inputField(
+                    controller: _clientIdCtrl,
+                    hint: 'Paste your Spotify Client ID (32-char hex)',
+                    label: 'Spotify Client ID',
                   ),
-                ),
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    width: double.infinity,
+                    child: GlassPillButton(
+                      label: sp.authenticating
+                          ? 'Opening Spotify Login...'
+                          : 'Continue with Spotify (Email / Google / Apple)',
+                      icon: LucideIcons.logIn,
+                      primary: true,
+                      accentOverride: _spotifyGreen,
+                      onTap: sp.authenticating
+                          ? null
+                          : () => sp.startSpotifySignIn(_clientIdCtrl.text),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 TextButton(
                   onPressed: () =>
