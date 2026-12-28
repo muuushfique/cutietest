@@ -7,7 +7,7 @@ import '../models/track.dart';
 import '../state/library_provider.dart';
 import '../state/player_provider.dart';
 import '../state/settings_provider.dart';
-import '../theme/cutiepy_theme.dart';
+import '../theme/cutietest_theme.dart';
 import '../widgets/artwork_image.dart';
 import '../widgets/liquid_glass.dart';
 import '../widgets/playing_bars.dart';
@@ -94,7 +94,7 @@ class _QueueSheetState extends State<_QueueSheet> {
                         Text(
                           'Drag to reorder • Swipe left to remove',
                           style: TextStyle(
-                            color: CutiepyColors.textSecondary,
+                            color: CutietestColors.textSecondary,
                             fontSize: 12,
                           ),
                         ),
@@ -130,7 +130,7 @@ class _QueueSheetState extends State<_QueueSheet> {
                         label: 'Remove (${_selectedIds.length})',
                         icon: LucideIcons.trash2,
                         compact: true,
-                        accentOverride: CutiepyColors.danger,
+                        accentOverride: CutietestColors.danger,
                         primary: true,
                         onTap: () {
                           player.removeMultipleByIds(_selectedIds);
@@ -223,7 +223,7 @@ class _QueueSheetState extends State<_QueueSheet> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      color: CutiepyColors.textSecondary,
+                                      color: CutietestColors.textSecondary,
                                       fontSize: 12.5,
                                     ),
                                   ),
@@ -269,7 +269,7 @@ class _QueueSheetState extends State<_QueueSheet> {
                     if (upNext.isNotEmpty) ...[
                       _sectionLabel(
                         'NEXT FROM ${player.contextLabel.toUpperCase()}',
-                        CutiepyColors.textSecondary,
+                        CutietestColors.textSecondary,
                       ),
                       const SizedBox(height: 6),
                       ReorderableListView.builder(
@@ -316,7 +316,7 @@ class _QueueSheetState extends State<_QueueSheet> {
                             const Text(
                               'Use "Play Next" or "Add to Queue" on any track.',
                               style: TextStyle(
-                                color: CutiepyColors.textSecondary,
+                                color: CutietestColors.textSecondary,
                                 fontSize: 13,
                               ),
                             ),
@@ -366,10 +366,10 @@ class _QueueSheetState extends State<_QueueSheet> {
         padding: const EdgeInsets.only(right: 20),
         margin: const EdgeInsets.symmetric(vertical: 3),
         decoration: BoxDecoration(
-          color: CutiepyColors.danger.withValues(alpha: 0.25),
+          color: CutietestColors.danger.withValues(alpha: 0.25),
           borderRadius: BorderRadius.circular(14),
         ),
-        child: const Icon(LucideIcons.trash2, color: CutiepyColors.danger),
+        child: const Icon(LucideIcons.trash2, color: CutietestColors.danger),
       ),
       onDismissed: (_) => onDismissed(),
       child: ListTile(
@@ -386,7 +386,7 @@ class _QueueSheetState extends State<_QueueSheet> {
                   selected
                       ? Icons.check_circle_rounded
                       : Icons.radio_button_unchecked_rounded,
-                  color: selected ? accent : CutiepyColors.textMuted,
+                  color: selected ? accent : CutietestColors.textMuted,
                   size: 22,
                 ),
               ),
@@ -414,7 +414,7 @@ class _QueueSheetState extends State<_QueueSheet> {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
-            color: CutiepyColors.textSecondary,
+            color: CutietestColors.textSecondary,
             fontSize: 12,
           ),
         ),
@@ -425,7 +425,7 @@ class _QueueSheetState extends State<_QueueSheet> {
             child: Icon(
               LucideIcons.gripVertical,
               size: 18,
-              color: CutiepyColors.textMuted,
+              color: CutietestColors.textMuted,
             ),
           ),
         ),

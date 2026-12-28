@@ -1,7 +1,7 @@
 import 'track.dart';
 
-class CutiepyPlaylist {
-  const CutiepyPlaylist({
+class CutietestPlaylist {
+  const CutietestPlaylist({
     required this.id,
     required this.name,
     required this.source,
@@ -41,7 +41,7 @@ class CutiepyPlaylist {
   int get effectiveTrackCount =>
       tracks.isNotEmpty ? tracks.length : (trackCount ?? 0);
 
-  CutiepyPlaylist copyWith({
+  CutietestPlaylist copyWith({
     String? id,
     String? name,
     TrackSource? source,
@@ -58,7 +58,7 @@ class CutiepyPlaylist {
     List<Track>? tracks,
     int? createdAtEpochMs,
   }) {
-    return CutiepyPlaylist(
+    return CutietestPlaylist(
       id: id ?? this.id,
       name: name ?? this.name,
       source: source ?? this.source,
@@ -95,8 +95,8 @@ class CutiepyPlaylist {
         'createdAtEpochMs': createdAtEpochMs,
       };
 
-  factory CutiepyPlaylist.fromJson(Map<String, dynamic> json) {
-    return CutiepyPlaylist(
+  factory CutietestPlaylist.fromJson(Map<String, dynamic> json) {
+    return CutietestPlaylist(
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? 'Untitled Playlist',
       source: TrackSource.fromName(json['source']?.toString()),

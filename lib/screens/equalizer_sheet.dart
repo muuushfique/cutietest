@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 import '../models/app_settings.dart';
 import '../state/player_provider.dart';
 import '../state/settings_provider.dart';
-import '../theme/cutiepy_theme.dart';
+import '../theme/cutietest_theme.dart';
 import '../widgets/liquid_glass.dart';
 
 Future<void> showEqualizerSheet(BuildContext context) {
@@ -72,7 +72,7 @@ class _EqualizerSheet extends StatelessWidget {
                         Text(
                           '10-band studio equalizer, crossfade & signal path',
                           style: TextStyle(
-                            color: CutiepyColors.textSecondary,
+                            color: CutietestColors.textSecondary,
                             fontSize: 12,
                           ),
                         ),
@@ -103,7 +103,7 @@ class _EqualizerSheet extends StatelessWidget {
                             const Text(
                               'ACTIVE SIGNAL PATH',
                               style: TextStyle(
-                                color: CutiepyColors.textMuted,
+                                color: CutietestColors.textMuted,
                                 fontSize: 10,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 1.0,
@@ -123,7 +123,7 @@ class _EqualizerSheet extends StatelessWidget {
                                   ? 'Hardware ExoPlayer DSP Active'
                                   : 'Native High-Resolution Audio Pipeline',
                               style: const TextStyle(
-                                color: CutiepyColors.textSecondary,
+                                color: CutietestColors.textSecondary,
                                 fontSize: 11.5,
                               ),
                             ),
@@ -175,14 +175,14 @@ class _EqualizerSheet extends StatelessWidget {
                         const Text(
                           '+12 dB',
                           style: TextStyle(
-                            color: CutiepyColors.textMuted,
+                            color: CutietestColors.textMuted,
                             fontSize: 10,
                           ),
                         ),
                         Text(
                           s.eqEnabled ? '10-Band Active' : 'Bypassed (Bit-Perfect)',
                           style: TextStyle(
-                            color: s.eqEnabled ? accent : CutiepyColors.textSecondary,
+                            color: s.eqEnabled ? accent : CutietestColors.textSecondary,
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
                           ),
@@ -190,7 +190,7 @@ class _EqualizerSheet extends StatelessWidget {
                         const Text(
                           '-12 dB',
                           style: TextStyle(
-                            color: CutiepyColors.textMuted,
+                            color: CutietestColors.textMuted,
                             fontSize: 10,
                           ),
                         ),
@@ -212,7 +212,7 @@ class _EqualizerSheet extends StatelessWidget {
                                   style: TextStyle(
                                     color: s.eqEnabled
                                         ? Colors.white
-                                        : CutiepyColors.textMuted,
+                                        : CutietestColors.textMuted,
                                     fontSize: 10,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -225,10 +225,10 @@ class _EqualizerSheet extends StatelessWidget {
                                         trackHeight: 3,
                                         activeTrackColor: s.eqEnabled
                                             ? accent
-                                            : CutiepyColors.textMuted,
+                                            : CutietestColors.textMuted,
                                         thumbColor: s.eqEnabled
                                             ? Colors.white
-                                            : CutiepyColors.textMuted,
+                                            : CutietestColors.textMuted,
                                         thumbShape: const RoundSliderThumbShape(
                                           enabledThumbRadius: 6,
                                         ),
@@ -249,7 +249,7 @@ class _EqualizerSheet extends StatelessWidget {
                                 Text(
                                   AppSettings.eqBandLabels[i],
                                   style: const TextStyle(
-                                    color: CutiepyColors.textSecondary,
+                                    color: CutietestColors.textSecondary,
                                     fontSize: 9.5,
                                     fontWeight: FontWeight.w600,
                                   ),

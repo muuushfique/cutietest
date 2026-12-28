@@ -57,7 +57,7 @@ class FloatingMiniPlayer extends StatelessWidget {
               child: Row(
                 children: [
                   Hero(
-                    tag: 'cutiepy_now_playing_art',
+                    tag: 'cutietest_now_playing_art',
                     child: ArtworkImage(
                       url: track.artworkUrl,
                       width: 44,

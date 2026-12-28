@@ -1,12 +1,12 @@
-import 'package:cutiepy/models/app_settings.dart';
-import 'package:cutiepy/models/spotify_session.dart';
-import 'package:cutiepy/models/subsonic_config.dart';
-import 'package:cutiepy/models/track.dart';
-import 'package:cutiepy/services/download_service.dart';
-import 'package:cutiepy/services/lyrics_service.dart';
-import 'package:cutiepy/services/spotify_service.dart';
-import 'package:cutiepy/services/storage_service.dart';
-import 'package:cutiepy/state/library_provider.dart';
+import 'package:cutietest/models/app_settings.dart';
+import 'package:cutietest/models/spotify_session.dart';
+import 'package:cutietest/models/subsonic_config.dart';
+import 'package:cutietest/models/track.dart';
+import 'package:cutietest/services/download_service.dart';
+import 'package:cutietest/services/lyrics_service.dart';
+import 'package:cutietest/services/spotify_service.dart';
+import 'package:cutietest/services/storage_service.dart';
+import 'package:cutietest/state/library_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

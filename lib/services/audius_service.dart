@@ -9,7 +9,7 @@ class AudiusService {
   AudiusService({http.Client? client}) : _client = client ?? http.Client();
 
   static const String _baseUrl = 'https://api.audius.co/v1';
-  static const String _appName = 'Cutiepy';
+  static const String _appName = 'Cutietest';
   static const Duration _timeout = Duration(seconds: 12);
 
   final http.Client _client;
@@ -55,7 +55,7 @@ class AudiusService {
     return _parseTrackList(decoded['data']);
   }
 
-  Future<List<CutiepyPlaylist>> getTrendingPlaylists({
+  Future<List<CutietestPlaylist>> getTrendingPlaylists({
     String time = 'week',
     int limit = 14,
   }) async {
@@ -81,7 +81,7 @@ class AudiusService {
     return _parseTrackList(decoded['data']);
   }
 
-  Future<List<CutiepyPlaylist>> searchPlaylists(
+  Future<List<CutietestPlaylist>> searchPlaylists(
     String query, {
     int limit = 12,
   }) async {
@@ -241,12 +241,12 @@ class AudiusService {
     );
   }
 
-  List<CutiepyPlaylist> _parsePlaylistList(
+  List<CutietestPlaylist> _parsePlaylistList(
     dynamic raw, {
     bool forceAlbum = false,
   }) {
     final list = raw as List<dynamic>? ?? const [];
-    final playlists = <CutiepyPlaylist>[];
+    final playlists = <CutietestPlaylist>[];
     for (final item in list) {
       if (item is! Map<String, dynamic>) continue;
       final id = item['id']?.toString();
@@ -255,7 +255,7 @@ class AudiusService {
       final artworkMap = item['artwork'] as Map<String, dynamic>?;
       final isAlbum = forceAlbum || item['is_album'] == true;
       playlists.add(
-        CutiepyPlaylist(
+        CutietestPlaylist(
           id: 'audius_pl_$id',
           name: item['playlist_name']?.toString().trim().isNotEmpty == true
               ? item['playlist_name'].toString().trim()

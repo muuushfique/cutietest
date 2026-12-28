@@ -76,14 +76,14 @@ class DiscoveryProvider extends ChangeNotifier {
 
   List<Track> _trendingTracks = [];
   List<Track> _undergroundTracks = [];
-  List<CutiepyPlaylist> _trendingPlaylists = [];
+  List<CutietestPlaylist> _trendingPlaylists = [];
 
   bool _loadingArchive = false;
   String? _archiveError;
-  List<CutiepyPlaylist> _archiveAlbums = [];
+  List<CutietestPlaylist> _archiveAlbums = [];
 
   bool _loadingSubsonic = false;
-  List<CutiepyPlaylist> _subsonicAlbums = [];
+  List<CutietestPlaylist> _subsonicAlbums = [];
   List<Track> _banglaRadioStations = [];
 
   // Search state
@@ -92,7 +92,7 @@ class DiscoveryProvider extends ChangeNotifier {
   bool _searching = false;
   String? _searchError;
   List<Track> _searchTracks = [];
-  List<CutiepyPlaylist> _searchPlaylists = [];
+  List<CutietestPlaylist> _searchPlaylists = [];
   List<ArtistProfile> _searchArtists = [];
   List<String> _recentSearches = [];
 
@@ -102,15 +102,15 @@ class DiscoveryProvider extends ChangeNotifier {
   List<Track> get trendingTracks => _library.filterUnblocked(_trendingTracks);
   List<Track> get undergroundTracks =>
       _library.filterUnblocked(_undergroundTracks);
-  List<CutiepyPlaylist> get trendingPlaylists =>
+  List<CutietestPlaylist> get trendingPlaylists =>
       List.unmodifiable(_trendingPlaylists);
 
   bool get loadingArchive => _loadingArchive;
   String? get archiveError => _archiveError;
-  List<CutiepyPlaylist> get archiveAlbums => List.unmodifiable(_archiveAlbums);
+  List<CutietestPlaylist> get archiveAlbums => List.unmodifiable(_archiveAlbums);
 
   bool get loadingSubsonic => _loadingSubsonic;
-  List<CutiepyPlaylist> get subsonicAlbums => List.unmodifiable(_subsonicAlbums);
+  List<CutietestPlaylist> get subsonicAlbums => List.unmodifiable(_subsonicAlbums);
   List<Track> get banglaRadioStations => List.unmodifiable(_banglaRadioStations);
 
   String get searchQuery => _searchQuery;
@@ -118,7 +118,7 @@ class DiscoveryProvider extends ChangeNotifier {
   bool get searching => _searching;
   String? get searchError => _searchError;
   List<Track> get searchTracks => _library.filterUnblocked(_searchTracks);
-  List<CutiepyPlaylist> get searchPlaylists =>
+  List<CutietestPlaylist> get searchPlaylists =>
       List.unmodifiable(_searchPlaylists);
   List<ArtistProfile> get searchArtists => List.unmodifiable(_searchArtists);
   List<String> get recentSearches => List.unmodifiable(_recentSearches);
@@ -159,7 +159,7 @@ class DiscoveryProvider extends ChangeNotifier {
       ]);
       _trendingTracks = results[0] as List<Track>;
       _undergroundTracks = results[1] as List<Track>;
-      _trendingPlaylists = results[2] as List<CutiepyPlaylist>;
+      _trendingPlaylists = results[2] as List<CutietestPlaylist>;
       _homeError = null;
     } catch (e) {
       _homeError = 'Could not reach Audius network. Check connection or switch to Offline Library.';
@@ -218,7 +218,7 @@ class DiscoveryProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<List<Track>> resolvePlaylistTracks(CutiepyPlaylist playlist) async {
+  Future<List<Track>> resolvePlaylistTracks(CutietestPlaylist playlist) async {
     if (playlist.tracks.isNotEmpty) {
       return _library.filterUnblocked(playlist.tracks);
     }
@@ -309,7 +309,7 @@ class DiscoveryProvider extends ChangeNotifier {
     notifyListeners();
 
     final tracks = <Track>[];
-    final playlists = <CutiepyPlaylist>[];
+    final playlists = <CutietestPlaylist>[];
     final artists = <ArtistProfile>[];
     final lower = q.toLowerCase();
 
@@ -332,7 +332,7 @@ class DiscoveryProvider extends ChangeNotifier {
         uniqueTracks.putIfAbsent(t.id, () => t);
       }
       _searchTracks = uniqueTracks.values.toList();
-      _searchPlaylists = List<CutiepyPlaylist>.from(playlists);
+      _searchPlaylists = List<CutietestPlaylist>.from(playlists);
       _searchArtists = List<ArtistProfile>.from(artists);
       if (done || _searchTracks.isNotEmpty || _searchPlaylists.isNotEmpty) {
         _searching = false;
@@ -371,7 +371,7 @@ class DiscoveryProvider extends ChangeNotifier {
             _globalCatalog.searchAlbums(q, limit: 10),
           ]);
           tracks.addAll(res[0] as List<Track>);
-          playlists.addAll(res[1] as List<CutiepyPlaylist>);
+          playlists.addAll(res[1] as List<CutietestPlaylist>);
           publishPartial();
         } catch (_) {}
       }());
@@ -388,7 +388,7 @@ class DiscoveryProvider extends ChangeNotifier {
             _audius.searchArtists(q, limit: 10),
           ]);
           tracks.addAll(res[0] as List<Track>);
-          playlists.addAll(res[1] as List<CutiepyPlaylist>);
+          playlists.addAll(res[1] as List<CutietestPlaylist>);
           artists.addAll(res[2] as List<ArtistProfile>);
           publishPartial();
         } catch (_) {}

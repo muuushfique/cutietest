@@ -38,7 +38,7 @@ class SpotifyProvider extends ChangeNotifier {
   String? _statusMessage;
   String? _errorMessage;
 
-  List<CutiepyPlaylist> _playlists = [];
+  List<CutietestPlaylist> _playlists = [];
   List<Track> _likedTracks = [];
   List<Track> _recentlyPlayed = [];
   List<Track> _topTracks = [];
@@ -52,7 +52,7 @@ class SpotifyProvider extends ChangeNotifier {
   String? get statusMessage => _statusMessage;
   String? get errorMessage => _errorMessage;
 
-  List<CutiepyPlaylist> get playlists => List.unmodifiable(_playlists);
+  List<CutietestPlaylist> get playlists => List.unmodifiable(_playlists);
   List<Track> get likedTracks => List.unmodifiable(_likedTracks);
   List<Track> get recentlyPlayed => List.unmodifiable(_recentlyPlayed);
   List<Track> get topTracks => List.unmodifiable(_topTracks);
@@ -73,12 +73,12 @@ class SpotifyProvider extends ChangeNotifier {
 
     try {
       _appLinks.getInitialLink().then((uri) {
-        if (uri != null && uri.scheme == 'cutiepy') {
+        if (uri != null && uri.scheme == 'cutietest') {
           handleAuthCallbackUri(uri);
         }
       });
       _linkSub = _appLinks.uriLinkStream.listen((uri) {
-        if (uri.scheme == 'cutiepy') {
+        if (uri.scheme == 'cutietest') {
           handleAuthCallbackUri(uri);
         }
       });
@@ -177,7 +177,7 @@ class SpotifyProvider extends ChangeNotifier {
     }
   }
 
-  /// Fallback sign-in via pasting either a callback URL (`cutiepy://callback?code=...`)
+  /// Fallback sign-in via pasting either a callback URL (`cutietest://callback?code=...`)
   /// or an OAuth access token directly.
   Future<bool> completeManualCallbackOrToken(String rawInput) async {
     final trimmed = rawInput.trim();
@@ -246,7 +246,7 @@ class SpotifyProvider extends ChangeNotifier {
             .catchError((_) => <ArtistProfile>[]),
       ]);
 
-      _playlists = results[0] as List<CutiepyPlaylist>;
+      _playlists = results[0] as List<CutietestPlaylist>;
       _likedTracks = results[1] as List<Track>;
       _recentlyPlayed = results[2] as List<Track>;
       _topTracks = results[3] as List<Track>;
@@ -261,7 +261,7 @@ class SpotifyProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<List<Track>> getPlaylistTracks(CutiepyPlaylist playlist) async {
+  Future<List<Track>> getPlaylistTracks(CutietestPlaylist playlist) async {
     final token = await _validAccessToken();
     if (token == null) return const [];
     if (playlist.isAlbum) {
@@ -277,14 +277,14 @@ class SpotifyProvider extends ChangeNotifier {
 
   Future<({
     List<Track> tracks,
-    List<CutiepyPlaylist> playlists,
+    List<CutietestPlaylist> playlists,
     List<ArtistProfile> artists,
   })> searchSpotify(String query) async {
     final token = await _validAccessToken();
     if (token == null || query.trim().isEmpty) {
       return (
         tracks: const <Track>[],
-        playlists: const <CutiepyPlaylist>[],
+        playlists: const <CutietestPlaylist>[],
         artists: const <ArtistProfile>[],
       );
     }
@@ -299,7 +299,7 @@ class SpotifyProvider extends ChangeNotifier {
 
   // ---- TWO-WAY WRITE SYNC METHODS ----
 
-  Future<CutiepyPlaylist?> createSyncedPlaylist(
+  Future<CutietestPlaylist?> createSyncedPlaylist(
     String name, {
     String? description,
     List<Track> initialTracks = const [],
@@ -338,7 +338,7 @@ class SpotifyProvider extends ChangeNotifier {
   }
 
   Future<bool> addTrackToSyncedPlaylist(
-    CutiepyPlaylist playlist,
+    CutietestPlaylist playlist,
     Track track,
   ) async {
     if (!isConnected ||
@@ -359,7 +359,7 @@ class SpotifyProvider extends ChangeNotifier {
   }
 
   Future<bool> removeTrackFromSyncedPlaylist(
-    CutiepyPlaylist playlist,
+    CutietestPlaylist playlist,
     Track track,
   ) async {
     if (!isConnected ||
@@ -402,7 +402,7 @@ class SpotifyProvider extends ChangeNotifier {
     } catch (_) {}
   }
 
-  Future<CutiepyPlaylist?> importPlaylistByUrl(String url) async {
+  Future<CutietestPlaylist?> importPlaylistByUrl(String url) async {
     final id = SpotifyService.extractPlaylistIdFromUrl(url);
     if (id == null) {
       throw Exception('Invalid Spotify playlist link or ID.');

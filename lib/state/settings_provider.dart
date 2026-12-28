@@ -2,18 +2,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/app_settings.dart';
 import '../models/subsonic_config.dart';
-import '../services/cutiepy_audio_handler.dart';
+import '../services/cutietest_audio_handler.dart';
 import '../services/download_service.dart';
 import '../services/storage_service.dart';
 import '../services/subsonic_service.dart';
-import '../theme/cutiepy_theme.dart';
+import '../theme/cutietest_theme.dart';
 
 class SettingsProvider extends ChangeNotifier {
   SettingsProvider({
     required StorageService storage,
     required DownloadService downloads,
     required SubsonicService subsonic,
-    required CutiepyAudioHandler audioHandler,
+    required CutietestAudioHandler audioHandler,
   })  : _storage = storage,
         _downloads = downloads,
         _subsonic = subsonic,
@@ -27,7 +27,7 @@ class SettingsProvider extends ChangeNotifier {
   final StorageService _storage;
   final DownloadService _downloads;
   final SubsonicService _subsonic;
-  final CutiepyAudioHandler _audioHandler;
+  final CutietestAudioHandler _audioHandler;
 
   late AppSettings _settings;
   late SubsonicConfig _subsonicConfig;

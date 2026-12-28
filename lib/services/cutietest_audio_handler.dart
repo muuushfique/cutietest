@@ -8,9 +8,9 @@ import 'package:just_audio/just_audio.dart';
 
 import '../models/track.dart';
 
-class CutiepyAudioHandler extends BaseAudioHandler
+class CutietestAudioHandler extends BaseAudioHandler
     with QueueHandler, SeekHandler {
-  CutiepyAudioHandler() {
+  CutietestAudioHandler() {
     _init();
   }
 

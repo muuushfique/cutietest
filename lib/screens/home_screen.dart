@@ -10,7 +10,7 @@ import '../state/library_provider.dart';
 import '../state/player_provider.dart';
 import '../state/settings_provider.dart';
 import '../state/spotify_provider.dart';
-import '../theme/cutiepy_theme.dart';
+import '../theme/cutietest_theme.dart';
 import '../widgets/artwork_image.dart';
 import '../widgets/liquid_glass.dart';
 import '../widgets/track_tile.dart';
@@ -52,7 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
         isLikedCover: true,
         onTap: () => _openPlaylist(
           context,
-          CutiepyPlaylist(
+          CutietestPlaylist(
             id: 'sys_liked',
             name: 'Liked Songs',
             source: TrackSource.local,
@@ -83,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
         iconBg: const Color(0xFF0E7490),
         onTap: () => _openPlaylist(
           context,
-          CutiepyPlaylist(
+          CutietestPlaylist(
             id: 'sys_downloads',
             name: 'Offline Downloads',
             source: TrackSource.local,
@@ -98,7 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
         iconBg: const Color(0xFF4338CA),
         onTap: () => _openPlaylist(
           context,
-          CutiepyPlaylist(
+          CutietestPlaylist(
             id: 'sys_recent',
             name: 'Recently Played',
             source: TrackSource.local,
@@ -324,7 +324,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               Text(
                                 'Sync your playlists, Liked Songs & two-way edits',
                                 style: TextStyle(
-                                  color: CutiepyColors.textSecondary,
+                                  color: CutietestColors.textSecondary,
                                   fontSize: 12,
                                 ),
                               ),
@@ -497,7 +497,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                color: CutiepyColors.textSecondary,
+                                color: CutietestColors.textSecondary,
                                 fontSize: 12,
                               ),
                             ),
@@ -693,7 +693,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         discovery.archiveError ??
                             'Loading lossless Archive.org FLAC releases...',
                         style: const TextStyle(
-                          color: CutiepyColors.textSecondary,
+                          color: CutietestColors.textSecondary,
                           fontSize: 13,
                         ),
                       ),
@@ -770,7 +770,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _openPlaylist(BuildContext context, CutiepyPlaylist playlist) {
+  void _openPlaylist(BuildContext context, CutietestPlaylist playlist) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => PlaylistDetailScreen(playlist: playlist),
@@ -803,7 +803,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _spotifyPlaylistShelf(
     BuildContext context,
-    List<CutiepyPlaylist> playlists,
+    List<CutietestPlaylist> playlists,
   ) {
     return SizedBox(
       height: 196,
@@ -848,7 +848,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: CutiepyColors.textSecondary,
+                      color: CutietestColors.textSecondary,
                       fontSize: 12,
                     ),
                   ),

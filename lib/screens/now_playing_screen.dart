@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 import '../state/library_provider.dart';
 import '../state/player_provider.dart';
 import '../state/settings_provider.dart';
-import '../theme/cutiepy_theme.dart';
+import '../theme/cutietest_theme.dart';
 import '../widgets/artwork_image.dart';
 import '../widgets/liquid_glass.dart';
 import '../widgets/track_options_sheet.dart';
@@ -207,7 +207,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
                           child: AspectRatio(
                             aspectRatio: 1,
                             child: Hero(
-                              tag: 'cutiepy_now_playing_art',
+                              tag: 'cutietest_now_playing_art',
                               child: ArtworkImage(
                                 url: track.artworkUrl,
                                 borderRadius: 12,
@@ -298,7 +298,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
                           ].join(' • '),
                           style: TextStyle(
                             color: track.isLossless
-                                ? CutiepyColors.losslessGold
+                                ? CutietestColors.losslessGold
                                 : Colors.white.withValues(alpha: 0.56),
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
@@ -313,7 +313,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
                       Text(
                         player.errorMessage!,
                         style: const TextStyle(
-                          color: CutiepyColors.danger,
+                          color: CutietestColors.danger,
                           fontSize: 12,
                         ),
                       ),
@@ -440,11 +440,11 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
                         ),
                         IconButton(
                           icon: Icon(
-                            player.repeatMode == CutiepyRepeatMode.one
+                            player.repeatMode == CutietestRepeatMode.one
                                 ? LucideIcons.repeat1
                                 : LucideIcons.repeat,
                             size: 22,
-                            color: player.repeatMode != CutiepyRepeatMode.off
+                            color: player.repeatMode != CutietestRepeatMode.off
                                 ? accent
                                 : Colors.white.withValues(alpha: 0.85),
                           ),

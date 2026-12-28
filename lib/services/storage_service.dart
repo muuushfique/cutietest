@@ -12,19 +12,19 @@ class StorageService {
 
   final SharedPreferences _prefs;
 
-  static const _kLikedTracks = 'cutiepy_liked_tracks_v1';
-  static const _kUserPlaylists = 'cutiepy_user_playlists_v1';
-  static const _kPinnedIds = 'cutiepy_pinned_ids_v1';
-  static const _kBlockedTracks = 'cutiepy_blocked_tracks_v1';
-  static const _kDownloads = 'cutiepy_downloads_v1';
-  static const _kLocalTracks = 'cutiepy_local_tracks_v1';
-  static const _kRecentlyPlayed = 'cutiepy_recently_played_v1';
-  static const _kRecentSearches = 'cutiepy_recent_searches_v1';
-  static const _kSettings = 'cutiepy_settings_v1';
-  static const _kSubsonic = 'cutiepy_subsonic_v1';
-  static const _kSpotifySession = 'cutiepy_spotify_session_v1';
-  static const _kSpotifyPkceVerifier = 'cutiepy_spotify_pkce_verifier_v1';
-  static const _kSpotifyPkceState = 'cutiepy_spotify_pkce_state_v1';
+  static const _kLikedTracks = 'cutietest_liked_tracks_v1';
+  static const _kUserPlaylists = 'cutietest_user_playlists_v1';
+  static const _kPinnedIds = 'cutietest_pinned_ids_v1';
+  static const _kBlockedTracks = 'cutietest_blocked_tracks_v1';
+  static const _kDownloads = 'cutietest_downloads_v1';
+  static const _kLocalTracks = 'cutietest_local_tracks_v1';
+  static const _kRecentlyPlayed = 'cutietest_recently_played_v1';
+  static const _kRecentSearches = 'cutietest_recent_searches_v1';
+  static const _kSettings = 'cutietest_settings_v1';
+  static const _kSubsonic = 'cutietest_subsonic_v1';
+  static const _kSpotifySession = 'cutietest_spotify_session_v1';
+  static const _kSpotifyPkceVerifier = 'cutietest_spotify_pkce_verifier_v1';
+  static const _kSpotifyPkceState = 'cutietest_spotify_pkce_state_v1';
 
   List<Track> loadTracks(String key) {
     final raw = _prefs.getString(key);
@@ -65,21 +65,21 @@ class StorageService {
   Future<void> saveRecentlyPlayed(List<Track> tracks) =>
       saveTracks(_kRecentlyPlayed, tracks.take(60).toList());
 
-  List<CutiepyPlaylist> loadUserPlaylists() {
+  List<CutietestPlaylist> loadUserPlaylists() {
     final raw = _prefs.getString(_kUserPlaylists);
     if (raw == null || raw.isEmpty) return [];
     try {
       final list = jsonDecode(raw) as List<dynamic>;
       return list
           .whereType<Map>()
-          .map((e) => CutiepyPlaylist.fromJson(Map<String, dynamic>.from(e)))
+          .map((e) => CutietestPlaylist.fromJson(Map<String, dynamic>.from(e)))
           .toList();
     } catch (_) {
       return [];
     }
   }
 
-  Future<void> saveUserPlaylists(List<CutiepyPlaylist> playlists) async {
+  Future<void> saveUserPlaylists(List<CutietestPlaylist> playlists) async {
     await _prefs.setString(
       _kUserPlaylists,
       jsonEncode(playlists.map((p) => p.toJson()).toList()),

@@ -10,7 +10,7 @@ import '../state/library_provider.dart';
 import '../state/player_provider.dart';
 import '../state/settings_provider.dart';
 import '../state/spotify_provider.dart';
-import '../theme/cutiepy_theme.dart';
+import '../theme/cutietest_theme.dart';
 import '../widgets/artwork_image.dart';
 import '../widgets/liquid_glass.dart';
 import '../widgets/track_tile.dart';
@@ -52,7 +52,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final accent = settings.accentColor;
 
     final allPlaylists = library.allPlaylists;
-    final sortedPlaylists = List<CutiepyPlaylist>.from(allPlaylists)
+    final sortedPlaylists = List<CutietestPlaylist>.from(allPlaylists)
       ..sort((a, b) {
         final aPin = library.isPinned(a.id) ? 1 : 0;
         final bPin = library.isPinned(b.id) ? 1 : 0;
@@ -228,7 +228,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                             settings.storageBreakdown.downloadsBytes,
                           ),
                           style: const TextStyle(
-                            color: CutiepyColors.textSecondary,
+                            color: CutietestColors.textSecondary,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
                           ),
@@ -295,10 +295,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
     BuildContext context, {
     required LibraryProvider library,
     required SpotifyProvider spotify,
-    required List<CutiepyPlaylist> playlists,
+    required List<CutietestPlaylist> playlists,
     required Color accent,
   }) {
-    final likedPlaylist = CutiepyPlaylist(
+    final likedPlaylist = CutietestPlaylist(
       id: 'sys_liked',
       name: 'Liked Songs',
       source: TrackSource.local,
@@ -395,7 +395,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 Text(
                   'Playlist • ${library.likedTracks.length} songs',
                   style: const TextStyle(
-                    color: CutiepyColors.textSecondary,
+                    color: CutietestColors.textSecondary,
                     fontSize: 12.5,
                   ),
                 ),
@@ -470,7 +470,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       Text(
                         '${library.likedTracks.length} songs',
                         style: const TextStyle(
-                          color: CutiepyColors.textSecondary,
+                          color: CutietestColors.textSecondary,
                           fontSize: 12,
                         ),
                       ),
@@ -510,11 +510,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       ),
                     ),
                     Text(
-                      '${pl.isSpotifySynced ? 'Spotify' : 'Cutiepy'} • ${pl.effectiveTrackCount} songs',
+                      '${pl.isSpotifySynced ? 'Spotify' : 'Cutietest'} • ${pl.effectiveTrackCount} songs',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: CutiepyColors.textSecondary,
+                        color: CutietestColors.textSecondary,
                         fontSize: 12,
                       ),
                     ),
@@ -577,7 +577,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: CutiepyColors.textSecondary,
+                          color: CutietestColors.textSecondary,
                           fontSize: 12.5,
                         ),
                       ),
@@ -588,7 +588,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   icon: Icon(
                     LucideIcons.pin,
                     size: 17,
-                    color: pinned ? accent : CutiepyColors.textMuted,
+                    color: pinned ? accent : CutietestColors.textMuted,
                   ),
                   onPressed: () => library.togglePin(pl.id),
                 ),
@@ -637,7 +637,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   emptySubtitle,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: CutiepyColors.textSecondary,
+                    color: CutietestColors.textSecondary,
                     fontSize: 13,
                   ),
                 ),
@@ -683,7 +683,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               child: Text(
                 'No blocked songs — block individual tracks from any song\'s menu.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: CutiepyColors.textSecondary),
+                style: TextStyle(color: CutietestColors.textSecondary),
               ),
             ),
           ),
@@ -777,7 +777,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         decoration: InputDecoration(
                           hintText: 'My Playlist #1',
                           hintStyle:
-                              const TextStyle(color: CutiepyColors.textMuted),
+                              const TextStyle(color: CutietestColors.textMuted),
                           filled: true,
                           fillColor: Colors.white.withValues(alpha: 0.08),
                           border: OutlineInputBorder(
@@ -829,7 +829,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                   SnackBar(
                                     content: Text(
                                       pl.isSpotifySynced
-                                          ? 'Created "${pl.name}" in Cutiepy & synced to Spotify!'
+                                          ? 'Created "${pl.name}" in Cutietest & synced to Spotify!'
                                           : 'Created "${pl.name}"',
                                     ),
                                   ),

@@ -9,7 +9,7 @@ import '../state/discovery_provider.dart';
 import '../state/library_provider.dart';
 import '../state/player_provider.dart';
 import '../state/settings_provider.dart';
-import '../theme/cutiepy_theme.dart';
+import '../theme/cutietest_theme.dart';
 import '../widgets/artwork_image.dart';
 import '../widgets/liquid_glass.dart';
 import '../widgets/mini_player.dart';
@@ -24,7 +24,7 @@ class PlaylistDetailScreen extends StatefulWidget {
     required this.playlist,
   });
 
-  final CutiepyPlaylist playlist;
+  final CutietestPlaylist playlist;
 
   @override
   State<PlaylistDetailScreen> createState() => _PlaylistDetailScreenState();
@@ -211,7 +211,7 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: CutiepyColors.textSecondary,
+                              color: CutietestColors.textSecondary,
                               fontSize: 13.5,
                               height: 1.3,
                             ),
@@ -273,7 +273,7 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
                         Text(
                           _totalDurationLabel(displayTracks),
                           style: const TextStyle(
-                            color: CutiepyColors.textSecondary,
+                            color: CutietestColors.textSecondary,
                             fontSize: 12.5,
                           ),
                         ),
@@ -451,7 +451,7 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
                               _error!,
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                color: CutiepyColors.textSecondary,
+                                color: CutietestColors.textSecondary,
                               ),
                             ),
                             const SizedBox(height: 12),
@@ -469,7 +469,7 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
                     child: Center(
                       child: Text(
                         'No songs in this playlist yet.',
-                        style: TextStyle(color: CutiepyColors.textSecondary),
+                        style: TextStyle(color: CutietestColors.textSecondary),
                       ),
                     ),
                   )

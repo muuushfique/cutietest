@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'screens/shell_screen.dart';
 import 'services/archive_service.dart';
 import 'services/audius_service.dart';
-import 'services/cutiepy_audio_handler.dart';
+import 'services/cutietest_audio_handler.dart';
 import 'services/download_service.dart';
 import 'services/global_catalog_service.dart';
 import 'services/lyrics_service.dart';
@@ -17,10 +17,10 @@ import 'state/library_provider.dart';
 import 'state/player_provider.dart';
 import 'state/settings_provider.dart';
 import 'state/spotify_provider.dart';
-import 'theme/cutiepy_theme.dart';
+import 'theme/cutietest_theme.dart';
 
-class CutiepyApp extends StatelessWidget {
-  const CutiepyApp({
+class CutietestApp extends StatelessWidget {
+  const CutietestApp({
     super.key,
     required this.storageService,
     required this.audioHandler,
@@ -33,7 +33,7 @@ class CutiepyApp extends StatelessWidget {
   });
 
   final StorageService storageService;
-  final CutiepyAudioHandler audioHandler;
+  final CutietestAudioHandler audioHandler;
   final AudiusService? audiusService;
   final ArchiveService? archiveService;
   final SubsonicService? subsonicService;
@@ -104,9 +104,9 @@ class CutiepyApp extends StatelessWidget {
       child: Consumer<SettingsProvider>(
         builder: (context, settings, _) {
           return MaterialApp(
-            title: 'Cutiepy',
+            title: 'Cutietest',
             debugShowCheckedModeBanner: false,
-            theme: CutiepyTheme.buildTheme(
+            theme: CutietestTheme.buildTheme(
               accentColor: settings.accentColor,
               secondaryColor: settings.secondaryAccentColor,
             ),

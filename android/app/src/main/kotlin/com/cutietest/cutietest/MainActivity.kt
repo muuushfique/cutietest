@@ -1,4 +1,4 @@
-package com.cutiepy.cutiepy
+package com.cutietest.cutietest
 
 import com.ryanheise.audioservice.AudioServiceActivity
 

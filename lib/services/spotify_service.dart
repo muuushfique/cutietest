@@ -45,7 +45,7 @@ class SpotifyService {
       final port = base.hasPort ? ':${base.port}' : '';
       return '${base.scheme}://$host$port/';
     }
-    return 'cutiepy://callback';
+    return 'cutietest://callback';
   }
 
   String generateCodeVerifier() {
@@ -210,7 +210,7 @@ class SpotifyService {
     );
   }
 
-  Future<List<CutiepyPlaylist>> getUserPlaylists(
+  Future<List<CutietestPlaylist>> getUserPlaylists(
     String token, {
     int limit = 50,
   }) async {
@@ -222,7 +222,7 @@ class SpotifyService {
         .toList();
   }
 
-  Future<CutiepyPlaylist> getPlaylistById(String token, String playlistId) async {
+  Future<CutietestPlaylist> getPlaylistById(String token, String playlistId) async {
     final cleanId = _extractSpotifyId(playlistId);
     final data = await _get(token, '/v1/playlists/$cleanId');
     final playlist = _parsePlaylist(data);
@@ -303,7 +303,7 @@ class SpotifyService {
 
   Future<({
     List<Track> tracks,
-    List<CutiepyPlaylist> playlists,
+    List<CutietestPlaylist> playlists,
     List<ArtistProfile> artists,
   })> search(String token, String query, {int limit = 20}) async {
     final data = await _get(token, '/v1/search', {
@@ -428,7 +428,7 @@ class SpotifyService {
 
   // ---- TWO-WAY WRITE SYNC TO SPOTIFY ----
 
-  Future<CutiepyPlaylist> createPlaylist({
+  Future<CutietestPlaylist> createPlaylist({
     required String token,
     required String userId,
     required String name,
@@ -440,8 +440,8 @@ class SpotifyService {
           Uri.https(_apiHost, '/v1/users/$userId/playlists'),
           headers: _authHeaders(token),
           body: jsonEncode({
-            'name': name.trim().isEmpty ? 'Cutiepy Mix' : name.trim(),
-            'description': description ?? 'Created & synced with Cutiepy',
+            'name': name.trim().isEmpty ? 'Cutietest Mix' : name.trim(),
+            'description': description ?? 'Created & synced with Cutietest',
             'public': isPublic,
           }),
         )
@@ -615,7 +615,7 @@ class SpotifyService {
     );
   }
 
-  CutiepyPlaylist _parsePlaylist(Map<String, dynamic> json) {
+  CutietestPlaylist _parsePlaylist(Map<String, dynamic> json) {
     final rawId = json['id']?.toString() ?? '';
     final images = json['images'] as List<dynamic>? ?? const [];
     final artworkUrl = images.isNotEmpty && images.first is Map
@@ -623,7 +623,7 @@ class SpotifyService {
         : null;
     final owner = json['owner'] as Map<String, dynamic>? ?? const {};
     final tracksObj = json['tracks'] as Map<String, dynamic>?;
-    return CutiepyPlaylist(
+    return CutietestPlaylist(
       id: 'spotify_pl_$rawId',
       spotifyId: rawId,
       name: json['name']?.toString() ?? 'Spotify Playlist',
@@ -638,7 +638,7 @@ class SpotifyService {
     );
   }
 
-  CutiepyPlaylist _parseAlbum(Map<String, dynamic> json) {
+  CutietestPlaylist _parseAlbum(Map<String, dynamic> json) {
     final rawId = json['id']?.toString() ?? '';
     final images = json['images'] as List<dynamic>? ?? const [];
     final artworkUrl = images.isNotEmpty && images.first is Map
@@ -653,7 +653,7 @@ class SpotifyService {
     final year = releaseDate != null && releaseDate.length >= 4
         ? int.tryParse(releaseDate.substring(0, 4))
         : null;
-    return CutiepyPlaylist(
+    return CutietestPlaylist(
       id: 'spotify_alb_$rawId',
       spotifyId: rawId,
       name: json['name']?.toString() ?? 'Album',

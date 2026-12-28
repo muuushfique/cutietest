@@ -8,17 +8,17 @@ import 'package:just_audio/just_audio.dart';
 import '../models/app_settings.dart';
 import '../models/lyric_line.dart';
 import '../models/track.dart';
-import '../services/cutiepy_audio_handler.dart';
+import '../services/cutietest_audio_handler.dart';
 import '../services/lyrics_service.dart';
 import '../services/track_matcher_service.dart';
 import 'library_provider.dart';
 import 'settings_provider.dart';
 
-enum CutiepyRepeatMode { off, all, one }
+enum CutietestRepeatMode { off, all, one }
 
 class PlayerProvider extends ChangeNotifier {
   PlayerProvider({
-    required CutiepyAudioHandler audioHandler,
+    required CutietestAudioHandler audioHandler,
     required LyricsService lyricsService,
     required LibraryProvider library,
     required SettingsProvider settings,
@@ -31,7 +31,7 @@ class PlayerProvider extends ChangeNotifier {
     _bindAudioStreams();
   }
 
-  final CutiepyAudioHandler _audioHandler;
+  final CutietestAudioHandler _audioHandler;
   final LyricsService _lyricsService;
   final LibraryProvider _library;
   final SettingsProvider _settings;
@@ -39,7 +39,7 @@ class PlayerProvider extends ChangeNotifier {
   final Random _random = Random();
 
   Track? _currentTrack;
-  String _contextLabel = 'Cutiepy Mix';
+  String _contextLabel = 'Cutietest Mix';
   final List<Track> _history = [];
   final List<Track> _priorityQueue = [];
   List<Track> _upNextQueue = [];
@@ -48,7 +48,7 @@ class PlayerProvider extends ChangeNotifier {
   bool _isPlaying = false;
   bool _isLoading = false;
   bool _shuffleEnabled = false;
-  CutiepyRepeatMode _repeatMode = CutiepyRepeatMode.off;
+  CutietestRepeatMode _repeatMode = CutietestRepeatMode.off;
 
   Duration _position = Duration.zero;
   Duration _bufferedPosition = Duration.zero;
@@ -75,7 +75,7 @@ class PlayerProvider extends ChangeNotifier {
   bool get isPlaying => _isPlaying;
   bool get isLoading => _isLoading;
   bool get shuffleEnabled => _shuffleEnabled;
-  CutiepyRepeatMode get repeatMode => _repeatMode;
+  CutietestRepeatMode get repeatMode => _repeatMode;
   Duration get position => _position;
   Duration get bufferedPosition => _bufferedPosition;
   Duration get duration =>
@@ -164,7 +164,7 @@ class PlayerProvider extends ChangeNotifier {
   Future<void> playTracks(
     List<Track> tracks, {
     int startIndex = 0,
-    String context = 'Cutiepy Mix',
+    String context = 'Cutietest Mix',
     bool shuffle = false,
   }) async {
     final allowed = _library.filterUnblocked(tracks);
@@ -299,9 +299,9 @@ class PlayerProvider extends ChangeNotifier {
 
   void cycleRepeatMode() {
     _repeatMode = switch (_repeatMode) {
-      CutiepyRepeatMode.off => CutiepyRepeatMode.all,
-      CutiepyRepeatMode.all => CutiepyRepeatMode.one,
-      CutiepyRepeatMode.one => CutiepyRepeatMode.off,
+      CutietestRepeatMode.off => CutietestRepeatMode.all,
+      CutietestRepeatMode.all => CutietestRepeatMode.one,
+      CutietestRepeatMode.one => CutietestRepeatMode.off,
     };
     notifyListeners();
   }
@@ -332,10 +332,10 @@ class PlayerProvider extends ChangeNotifier {
       next = _priorityQueue.removeAt(0);
     } else if (_upNextQueue.isNotEmpty) {
       next = _upNextQueue.removeAt(0);
-      if (_repeatMode == CutiepyRepeatMode.all && _currentTrack != null) {
+      if (_repeatMode == CutietestRepeatMode.all && _currentTrack != null) {
         _upNextQueue.add(_currentTrack!);
       }
-    } else if (_repeatMode == CutiepyRepeatMode.all && _history.isNotEmpty) {
+    } else if (_repeatMode == CutietestRepeatMode.all && _history.isNotEmpty) {
       final replay = List<Track>.from(_history);
       _history.clear();
       next = replay.removeAt(0);
@@ -393,7 +393,7 @@ class PlayerProvider extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    if (_repeatMode == CutiepyRepeatMode.one && _currentTrack != null) {
+    if (_repeatMode == CutietestRepeatMode.one && _currentTrack != null) {
       await seek(Duration.zero);
       await _audioHandler.play();
       return;

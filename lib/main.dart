@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
-import 'services/cutiepy_audio_handler.dart';
+import 'services/cutietest_audio_handler.dart';
 import 'services/storage_service.dart';
 
 Future<void> main() async {
@@ -25,27 +25,27 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   final storage = StorageService(prefs);
 
-  CutiepyAudioHandler audioHandler;
+  CutietestAudioHandler audioHandler;
   if (kIsWeb) {
-    audioHandler = CutiepyAudioHandler();
+    audioHandler = CutietestAudioHandler();
   } else {
     try {
       audioHandler = await AudioService.init(
-        builder: () => CutiepyAudioHandler(),
+        builder: () => CutietestAudioHandler(),
         config: const AudioServiceConfig(
-          androidNotificationChannelId: 'com.cutiepy.cutiepy.audio',
-          androidNotificationChannelName: 'Cutiepy Hi-Res Audio',
+          androidNotificationChannelId: 'com.cutietest.cutietest.audio',
+          androidNotificationChannelName: 'Cutietest Hi-Res Audio',
           androidNotificationOngoing: true,
           androidStopForegroundOnPause: true,
         ),
       );
     } catch (_) {
-      audioHandler = CutiepyAudioHandler();
+      audioHandler = CutietestAudioHandler();
     }
   }
 
   runApp(
-    CutiepyApp(
+    CutietestApp(
       storageService: storage,
       audioHandler: audioHandler,
     ),

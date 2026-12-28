@@ -2,7 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../theme/cutiepy_theme.dart';
+import '../theme/cutietest_theme.dart';
 
 class ArtworkImage extends StatelessWidget {
   const ArtworkImage({
@@ -24,7 +24,7 @@ class ArtworkImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final seedHash = (fallbackSeed ?? url ?? 'cutiepy').hashCode.abs();
+    final seedHash = (fallbackSeed ?? url ?? 'cutietest').hashCode.abs();
     final hue1 = (seedHash % 360).toDouble();
     final hue2 = (hue1 + 55) % 360;
 
@@ -39,7 +39,7 @@ class ArtworkImage extends StatelessWidget {
           colors: [
             HSLColor.fromAHSL(1, hue1, 0.48, 0.22).toColor(),
             HSLColor.fromAHSL(1, hue2, 0.42, 0.14).toColor(),
-            CutiepyColors.obsidianCard,
+            CutietestColors.obsidianCard,
           ],
         ),
         border: Border.all(
@@ -71,7 +71,7 @@ class ArtworkImage extends StatelessWidget {
         fadeOutDuration: const Duration(milliseconds: 100),
         imageBuilder: (context, provider) => DecoratedBox(
           decoration: BoxDecoration(
-            color: CutiepyColors.obsidianCard,
+            color: CutietestColors.obsidianCard,
             image: DecorationImage(image: provider, fit: fit),
           ),
         ),

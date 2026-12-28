@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../models/track.dart';
-import '../theme/cutiepy_theme.dart';
+import '../theme/cutietest_theme.dart';
 
 class QualityBadge extends StatelessWidget {
   const QualityBadge({
@@ -24,16 +24,16 @@ class QualityBadge extends StatelessWidget {
 
     switch (tier) {
       case AudioQualityTier.hiResLossless:
-        badgeColor = CutiepyColors.losslessGold;
+        badgeColor = CutietestColors.losslessGold;
         label = expanded ? track.qualitySummary : 'HI-RES';
       case AudioQualityTier.lossless:
-        badgeColor = CutiepyColors.hiResMint;
+        badgeColor = CutietestColors.hiResMint;
         label = expanded ? track.qualitySummary : track.format.toUpperCase();
       case AudioQualityTier.high:
-        badgeColor = CutiepyColors.textSecondary;
+        badgeColor = CutietestColors.textSecondary;
         label = expanded ? track.qualitySummary : '320K';
       case AudioQualityTier.standard:
-        badgeColor = CutiepyColors.textMuted;
+        badgeColor = CutietestColors.textMuted;
         label = expanded ? track.qualitySummary : track.format.toUpperCase();
     }
 

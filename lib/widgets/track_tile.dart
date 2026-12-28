@@ -7,7 +7,7 @@ import '../models/track.dart';
 import '../state/library_provider.dart';
 import '../state/player_provider.dart';
 import '../state/settings_provider.dart';
-import '../theme/cutiepy_theme.dart';
+import '../theme/cutietest_theme.dart';
 import 'artwork_image.dart';
 import 'playing_bars.dart';
 import 'track_options_sheet.dart';
@@ -74,7 +74,7 @@ class TrackTile extends StatelessWidget {
                           '$indexNumber',
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            color: CutiepyColors.textSecondary,
+                            color: CutietestColors.textSecondary,
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
                           ),
@@ -144,7 +144,7 @@ class TrackTile extends StatelessWidget {
                             child: Text(
                               track.format.toUpperCase(),
                               style: const TextStyle(
-                                color: CutiepyColors.losslessGold,
+                                color: CutietestColors.losslessGold,
                                 fontSize: 9,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 0.3,
@@ -158,7 +158,7 @@ class TrackTile extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: CutiepyColors.textSecondary,
+                              color: CutietestColors.textSecondary,
                               fontSize: 13,
                             ),
                           ),
@@ -191,7 +191,7 @@ class TrackTile extends StatelessWidget {
                           ? Icons.favorite_rounded
                           : LucideIcons.heart,
                       size: 19,
-                      color: isLiked ? accent : CutiepyColors.textSecondary,
+                      color: isLiked ? accent : CutietestColors.textSecondary,
                     ),
                     visualDensity: VisualDensity.compact,
                     onPressed: () {
@@ -203,7 +203,7 @@ class TrackTile extends StatelessWidget {
                   icon: const Icon(
                     Icons.more_vert_rounded,
                     size: 20,
-                    color: CutiepyColors.textSecondary,
+                    color: CutietestColors.textSecondary,
                   ),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => showTrackOptionsSheet(context, track),

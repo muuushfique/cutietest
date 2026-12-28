@@ -26,7 +26,7 @@ class SubsonicService {
       't': token,
       's': salt,
       'v': '1.16.1',
-      'c': 'Cutiepy',
+      'c': 'Cutietest',
       'f': 'json',
     };
   }
@@ -77,7 +77,7 @@ class SubsonicService {
     return '$type $serverVersion'.trim();
   }
 
-  Future<List<CutiepyPlaylist>> getAlbums(
+  Future<List<CutietestPlaylist>> getAlbums(
     SubsonicConfig config, {
     String type = 'newest',
     int size = 20,
@@ -111,12 +111,12 @@ class SubsonicService {
         .toList();
   }
 
-  Future<({List<Track> tracks, List<CutiepyPlaylist> albums})> search(
+  Future<({List<Track> tracks, List<CutietestPlaylist> albums})> search(
     SubsonicConfig config,
     String query,
   ) async {
     if (!config.isConfigured || query.trim().isEmpty) {
-      return (tracks: const <Track>[], albums: const <CutiepyPlaylist>[]);
+      return (tracks: const <Track>[], albums: const <CutietestPlaylist>[]);
     }
     final root = await _call(config, 'search3', {
       'query': query.trim(),
@@ -136,10 +136,10 @@ class SubsonicService {
     return (tracks: songs, albums: albums);
   }
 
-  CutiepyPlaylist _parseAlbum(SubsonicConfig config, Map<String, dynamic> json) {
+  CutietestPlaylist _parseAlbum(SubsonicConfig config, Map<String, dynamic> json) {
     final id = json['id']?.toString() ?? '';
     final coverArt = json['coverArt']?.toString();
-    return CutiepyPlaylist(
+    return CutietestPlaylist(
       id: 'subsonic_alb_$id',
       name: json['name']?.toString() ?? json['title']?.toString() ?? 'Album',
       source: TrackSource.subsonic,

@@ -7,7 +7,7 @@ import '../services/download_service.dart';
 import '../state/discovery_provider.dart';
 import '../state/settings_provider.dart';
 import '../state/spotify_provider.dart';
-import '../theme/cutiepy_theme.dart';
+import '../theme/cutietest_theme.dart';
 import '../widgets/artwork_image.dart';
 import '../widgets/liquid_glass.dart';
 import 'equalizer_sheet.dart';
@@ -140,7 +140,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             style: TextStyle(
                               color: spotify.isConnected
                                   ? _spotifyGreen
-                                  : CutiepyColors.textSecondary,
+                                  : CutietestColors.textSecondary,
                               fontSize: 12.5,
                             ),
                           ),
@@ -262,7 +262,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   subtitle: const Text(
                     'Adapts glow & active controls to the playing song cover',
                     style: TextStyle(
-                      color: CutiepyColors.textSecondary,
+                      color: CutietestColors.textSecondary,
                       fontSize: 12,
                     ),
                   ),
@@ -379,8 +379,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       : 'Stream & match your Spotify playlists against your own lossless FLAC server',
                   style: TextStyle(
                     color: sub.isConfigured
-                        ? CutiepyColors.hiResMint
-                        : CutiepyColors.textSecondary,
+                        ? CutietestColors.hiResMint
+                        : CutietestColors.textSecondary,
                     fontSize: 12.5,
                   ),
                 ),
@@ -396,8 +396,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     settingsProv.subsonicStatusMessage!,
                     style: TextStyle(
                       color: sub.isConfigured
-                          ? CutiepyColors.hiResMint
-                          : CutiepyColors.danger,
+                          ? CutietestColors.hiResMint
+                          : CutietestColors.danger,
                       fontSize: 12,
                     ),
                   ),
@@ -476,12 +476,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     const Text(
                       'Cache',
-                      style: TextStyle(color: CutiepyColors.textSecondary),
+                      style: TextStyle(color: CutietestColors.textSecondary),
                     ),
                     Text(
                       '${DownloadService.formatBytes(storage.cacheBytes)} / ${s.cacheLimitMb} MB',
                       style: const TextStyle(
-                        color: CutiepyColors.textSecondary,
+                        color: CutietestColors.textSecondary,
                         fontSize: 12.5,
                       ),
                     ),
@@ -519,9 +519,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 20),
           const Center(
             child: Text(
-              'Cutiepy v2.0.0 • Spotify Sync + Obsidian Liquid Glass',
+              'Cutietest v2.0.0 • Spotify Sync + Obsidian Liquid Glass',
               style: TextStyle(
-                color: CutiepyColors.textMuted,
+                color: CutietestColors.textMuted,
                 fontSize: 12,
               ),
             ),
@@ -535,7 +535,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Text(
       text,
       style: const TextStyle(
-        color: CutiepyColors.textMuted,
+        color: CutietestColors.textMuted,
         fontSize: 11,
         fontWeight: FontWeight.w800,
         letterSpacing: 1.0,
@@ -555,7 +555,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       decoration: InputDecoration(
         labelText: label,
         labelStyle: const TextStyle(
-          color: CutiepyColors.textSecondary,
+          color: CutietestColors.textSecondary,
           fontSize: 12.5,
         ),
         filled: true,

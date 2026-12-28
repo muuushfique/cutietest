@@ -10,11 +10,11 @@ class ArchiveService {
   static const Duration _timeout = Duration(seconds: 8);
   final http.Client _client;
 
-  Future<List<CutiepyPlaylist>> getFeaturedLosslessAlbums({int limit = 10}) async {
+  Future<List<CutietestPlaylist>> getFeaturedLosslessAlbums({int limit = 10}) async {
     return searchLosslessAlbums('netlabels OR etree', limit: limit);
   }
 
-  Future<List<CutiepyPlaylist>> searchLosslessAlbums(
+  Future<List<CutietestPlaylist>> searchLosslessAlbums(
     String query, {
     int limit = 12,
   }) async {
@@ -45,7 +45,7 @@ class ArchiveService {
         ((decoded['response'] as Map<String, dynamic>?)?['docs'] as List?) ??
             const [];
 
-    final albums = <CutiepyPlaylist>[];
+    final albums = <CutietestPlaylist>[];
     for (final item in docs) {
       if (item is! Map<String, dynamic>) continue;
       final identifier = item['identifier']?.toString();
@@ -62,7 +62,7 @@ class ArchiveService {
           : null;
 
       albums.add(
-        CutiepyPlaylist(
+        CutietestPlaylist(
           id: 'archive_$identifier',
           name: item['title']?.toString().trim().isNotEmpty == true
               ? item['title'].toString().trim()

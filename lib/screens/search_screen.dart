@@ -9,7 +9,7 @@ import '../state/discovery_provider.dart';
 import '../state/player_provider.dart';
 import '../state/settings_provider.dart';
 import '../state/spotify_provider.dart';
-import '../theme/cutiepy_theme.dart';
+import '../theme/cutietest_theme.dart';
 import '../widgets/artwork_image.dart';
 import '../widgets/track_tile.dart';
 import 'artist_screen.dart';
@@ -351,7 +351,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           child: const Text(
                             'Clear',
                             style: TextStyle(
-                              color: CutiepyColors.textSecondary,
+                              color: CutietestColors.textSecondary,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
                             ),
@@ -618,7 +618,7 @@ class _SearchScreenState extends State<SearchScreen> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                color: CutiepyColors.textSecondary,
+                                color: CutietestColors.textSecondary,
                                 fontSize: 11.5,
                               ),
                             ),
@@ -668,7 +668,7 @@ class _SearchScreenState extends State<SearchScreen> {
               child: Center(
                 child: Text(
                   'No results found — try another song or sign in with Spotify.',
-                  style: TextStyle(color: CutiepyColors.textSecondary),
+                  style: TextStyle(color: CutietestColors.textSecondary),
                 ),
               ),
             ),

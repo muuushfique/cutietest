@@ -74,7 +74,7 @@ class GlobalCatalogService {
     return tracks;
   }
 
-  Future<List<CutiepyPlaylist>> searchAlbums(
+  Future<List<CutietestPlaylist>> searchAlbums(
     String query, {
     int limit = 10,
   }) async {
@@ -94,7 +94,7 @@ class GlobalCatalogService {
     final decoded = jsonDecode(res.body) as Map<String, dynamic>;
     final results = decoded['results'] as List<dynamic>? ?? const [];
 
-    final albums = <CutiepyPlaylist>[];
+    final albums = <CutietestPlaylist>[];
     for (final raw in results) {
       if (raw is! Map<String, dynamic>) continue;
       final colId = raw['collectionId']?.toString();
@@ -110,7 +110,7 @@ class GlobalCatalogService {
           : null;
 
       albums.add(
-        CutiepyPlaylist(
+        CutietestPlaylist(
           id: 'catalog_alb_$colId',
           name: name,
           source: TrackSource.globalCatalog,
@@ -191,7 +191,7 @@ class GlobalCatalogService {
     );
 
     final res = await _client
-        .get(uri, headers: const {'User-Agent': 'Cutiepy/2.1.0'})
+        .get(uri, headers: const {'User-Agent': 'Cutietest/2.1.0'})
         .timeout(_timeout);
     if (res.statusCode != 200) return const [];
 

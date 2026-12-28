@@ -1,4 +1,4 @@
-name: Build & Release Cutiepy
+name: Build & Release Cutietest
 
 on:
   push:
@@ -104,14 +104,14 @@ jobs:
       - name: Stage Android artifacts
         run: |
           mkdir -p dist/android
-          cp build/app/outputs/flutter-apk/app-release.apk dist/android/Cutiepy-Android-universal.apk
-          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk dist/android/Cutiepy-Android-arm64.apk
+          cp build/app/outputs/flutter-apk/app-release.apk dist/android/Cutietest-Android-universal.apk
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk dist/android/Cutietest-Android-arm64.apk
           ls -lh dist/android
 
       - name: Upload Android artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: cutiepy-android
+          name: cutietest-android
           path: dist/android/*.apk
 
   build-ios:
@@ -139,13 +139,13 @@ jobs:
         run: |
           mkdir -p dist/ios Payload
           cp -r build/ios/iphoneos/Runner.app Payload/Runner.app
-          zip -r -9 dist/ios/Cutiepy-iOS-unsigned.ipa Payload
+          zip -r -9 dist/ios/Cutietest-iOS-unsigned.ipa Payload
           ls -lh dist/ios
 
       - name: Upload iOS artifact
         uses: actions/upload-artifact@v4
         with:
-          name: cutiepy-ios
+          name: cutietest-ios
           path: dist/ios/*.ipa
 
   publish-release:
@@ -156,13 +156,13 @@ jobs:
       - name: Download Android APKs
         uses: actions/download-artifact@v4
         with:
-          name: cutiepy-android
+          name: cutietest-android
           path: release-assets
 
       - name: Download iOS IPA
         uses: actions/download-artifact@v4
         with:
-          name: cutiepy-ios
+          name: cutietest-ios
           path: release-assets
 
       - name: Generate SHA-256 Checksums
@@ -184,21 +184,21 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.tag.outputs.name }}
-          name: Cutiepy ${{ steps.tag.outputs.name }}
+          name: Cutietest ${{ steps.tag.outputs.name }}
           draft: false
           prerelease: false
           files: |
-            release-assets/Cutiepy-Android-arm64.apk
-            release-assets/Cutiepy-Android-universal.apk
-            release-assets/Cutiepy-iOS-unsigned.ipa
+            release-assets/Cutietest-Android-arm64.apk
+            release-assets/Cutietest-Android-universal.apk
+            release-assets/Cutietest-iOS-unsigned.ipa
             release-assets/SHA256SUMS.txt
           body: |
-            ## Cutiepy ${{ steps.tag.outputs.name }} — Obsidian Liquid Glass Hi-Res Music Player
+            ## Cutietest ${{ steps.tag.outputs.name }} — Obsidian Liquid Glass Hi-Res Music Player
 
             ### Downloads
-            - **Android (Modern 64-bit phones — Recommended):** `Cutiepy-Android-arm64.apk`
-            - **Android (All devices / Universal):** `Cutiepy-Android-universal.apk`
-            - **iOS (Unsigned IPA for AltStore / SideStore / Sideloadly / TrollStore):** `Cutiepy-iOS-unsigned.ipa`
+            - **Android (Modern 64-bit phones — Recommended):** `Cutietest-Android-arm64.apk`
+            - **Android (All devices / Universal):** `Cutietest-Android-universal.apk`
+            - **iOS (Unsigned IPA for AltStore / SideStore / Sideloadly / TrollStore):** `Cutietest-iOS-unsigned.ipa`
 
             ### Highlights
             - **Official Spotify Sign-In (OAuth 2.0 PKCE) & Two-Way Sync** — sign in to access your real Spotify playlists, Liked Songs, Recently Played, Top Tracks, Top Artists, and full Spotify catalog search; creating playlists, adding songs, and liking tracks sync directly back to your Spotify account

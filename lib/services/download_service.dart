@@ -39,7 +39,7 @@ class DownloadService {
   Future<Directory?> _downloadsDir() async {
     if (kIsWeb) return null;
     final docs = await getApplicationDocumentsDirectory();
-    final dir = Directory('${docs.path}/cutiepy_downloads');
+    final dir = Directory('${docs.path}/cutietest_downloads');
     if (!await dir.exists()) {
       await dir.create(recursive: true);
     }

@@ -9,7 +9,7 @@ import '../screens/artist_screen.dart';
 import '../state/library_provider.dart';
 import '../state/player_provider.dart';
 import '../state/settings_provider.dart';
-import '../theme/cutiepy_theme.dart';
+import '../theme/cutietest_theme.dart';
 import 'artwork_image.dart';
 import 'liquid_glass.dart';
 import 'quality_badge.dart';
@@ -80,7 +80,7 @@ class _TrackOptionsSheet extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: CutiepyColors.textPrimary,
+                            color: CutietestColors.textPrimary,
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                           ),
@@ -91,7 +91,7 @@ class _TrackOptionsSheet extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: CutiepyColors.textSecondary,
+                            color: CutietestColors.textSecondary,
                             fontSize: 13.5,
                           ),
                         ),
@@ -147,7 +147,7 @@ class _TrackOptionsSheet extends StatelessWidget {
               _optionTile(
                 icon: isLiked ? LucideIcons.heartOff : LucideIcons.heart,
                 label: isLiked ? 'Remove from Liked Songs' : 'Add to Liked Songs',
-                accent: isLiked ? CutiepyColors.danger : accent,
+                accent: isLiked ? CutietestColors.danger : accent,
                 onTap: () async {
                   await library.toggleLike(track);
                   if (context.mounted) Navigator.pop(context);
@@ -165,7 +165,7 @@ class _TrackOptionsSheet extends StatelessWidget {
                       : (isDownloading
                           ? 'Cancel Download'
                           : 'Download Offline (${track.isLossless ? track.format : '320kbps'})'),
-                  accent: isDownloaded ? CutiepyColors.danger : accent,
+                  accent: isDownloaded ? CutietestColors.danger : accent,
                   onTap: () async {
                     Navigator.pop(context);
                     if (isDownloaded) {
@@ -227,7 +227,7 @@ class _TrackOptionsSheet extends StatelessWidget {
                   SharePlus.instance.share(
                     ShareParams(
                       text:
-                          'Listening to "${track.title}" by ${track.artist} in ${track.qualitySummary} on Cutiepy',
+                          'Listening to "${track.title}" by ${track.artist} in ${track.qualitySummary} on Cutietest',
                     ),
                   );
                 },
@@ -238,7 +238,7 @@ class _TrackOptionsSheet extends StatelessWidget {
                 subtitle: isBlocked
                     ? 'Allow back in shuffles & discovery'
                     : 'Permanently hide from shuffles & mixes',
-                accent: CutiepyColors.danger,
+                accent: CutietestColors.danger,
                 onTap: () async {
                   if (isBlocked) {
                     await library.unblockTrack(track.id);
@@ -276,7 +276,7 @@ class _TrackOptionsSheet extends StatelessWidget {
       child: Text(
         text,
         style: const TextStyle(
-          color: CutiepyColors.textSecondary,
+          color: CutietestColors.textSecondary,
           fontSize: 10.5,
           fontWeight: FontWeight.w600,
         ),
@@ -295,13 +295,13 @@ class _TrackOptionsSheet extends StatelessWidget {
       dense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 6),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      leading: Icon(icon, size: 20, color: accent ?? CutiepyColors.textPrimary),
+      leading: Icon(icon, size: 20, color: accent ?? CutietestColors.textPrimary),
       title: Text(
         label,
         style: TextStyle(
-          color: accent == CutiepyColors.danger
-              ? CutiepyColors.danger
-              : CutiepyColors.textPrimary,
+          color: accent == CutietestColors.danger
+              ? CutietestColors.danger
+              : CutietestColors.textPrimary,
           fontSize: 14.5,
           fontWeight: FontWeight.w600,
         ),
@@ -310,7 +310,7 @@ class _TrackOptionsSheet extends StatelessWidget {
           ? Text(
               subtitle,
               style: const TextStyle(
-                color: CutiepyColors.textMuted,
+                color: CutietestColors.textMuted,
                 fontSize: 11.5,
               ),
             )
@@ -351,7 +351,7 @@ Future<void> _showAddToPlaylistDialog(BuildContext context, Track track) async {
                 const Text(
                   'Add to Playlist',
                   style: TextStyle(
-                    color: CutiepyColors.textPrimary,
+                    color: CutietestColors.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                   ),
@@ -366,7 +366,7 @@ Future<void> _showAddToPlaylistDialog(BuildContext context, Track track) async {
                         decoration: InputDecoration(
                           hintText: 'Create new playlist...',
                           hintStyle:
-                              const TextStyle(color: CutiepyColors.textMuted),
+                              const TextStyle(color: CutietestColors.textMuted),
                           filled: true,
                           fillColor: Colors.white.withValues(alpha: 0.07),
                           border: OutlineInputBorder(
@@ -387,7 +387,7 @@ Future<void> _showAddToPlaylistDialog(BuildContext context, Track track) async {
                       compact: true,
                       onTap: () async {
                         final pl = await library.createPlaylist(
-                          controller.text.isEmpty ? 'My Cutiepy Mix' : controller.text,
+                          controller.text.isEmpty ? 'My Cutietest Mix' : controller.text,
                           initialTracks: [track],
                         );
                         if (ctx.mounted) {
@@ -429,7 +429,7 @@ Future<void> _showAddToPlaylistDialog(BuildContext context, Track track) async {
                           subtitle: Text(
                             '${pl.isSpotifySynced ? 'Spotify Sync • ' : ''}${pl.effectiveTrackCount} songs',
                             style: const TextStyle(
-                              color: CutiepyColors.textSecondary,
+                              color: CutietestColors.textSecondary,
                               fontSize: 12,
                             ),
                           ),

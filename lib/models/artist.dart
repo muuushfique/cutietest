@@ -40,7 +40,7 @@ class ArtistDiscography {
 
   final ArtistProfile profile;
   final List<Track> popularTracks;
-  final List<CutiepyPlaylist> albums;
+  final List<CutietestPlaylist> albums;
   final List<Track> singlesAndEps;
   final List<Track> allChronological;
 }

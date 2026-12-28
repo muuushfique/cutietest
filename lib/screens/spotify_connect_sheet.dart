@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../state/spotify_provider.dart';
-import '../theme/cutiepy_theme.dart';
+import '../theme/cutietest_theme.dart';
 import '../widgets/artwork_image.dart';
 import '../widgets/liquid_glass.dart';
 
@@ -121,7 +121,7 @@ class _SpotifyConnectSheetState extends State<_SpotifyConnectSheet> {
                               ? 'Two-way playlist & Liked Songs sync active'
                               : 'Sync your playlists, Liked Songs & profile via official OAuth',
                           style: const TextStyle(
-                            color: CutiepyColors.textSecondary,
+                            color: CutietestColors.textSecondary,
                             fontSize: 12.5,
                           ),
                         ),
@@ -170,7 +170,7 @@ class _SpotifyConnectSheetState extends State<_SpotifyConnectSheet> {
                               Text(
                                 profile.email!,
                                 style: const TextStyle(
-                                  color: CutiepyColors.textSecondary,
+                                  color: CutietestColors.textSecondary,
                                   fontSize: 12,
                                 ),
                               ),
@@ -202,9 +202,9 @@ class _SpotifyConnectSheetState extends State<_SpotifyConnectSheet> {
                     ),
                   ),
                   subtitle: const Text(
-                    'Creating playlists, adding songs, or liking tracks in Cutiepy updates your Spotify account too.',
+                    'Creating playlists, adding songs, or liking tracks in Cutietest updates your Spotify account too.',
                     style: TextStyle(
-                      color: CutiepyColors.textSecondary,
+                      color: CutietestColors.textSecondary,
                       fontSize: 12,
                     ),
                   ),
@@ -302,7 +302,7 @@ class _SpotifyConnectSheetState extends State<_SpotifyConnectSheet> {
                         Text(
                           'Supports Email & Password, Continue with Google, Continue with Apple, and Continue with Facebook — directly on accounts.spotify.com.',
                           style: TextStyle(
-                            color: CutiepyColors.textSecondary,
+                            color: CutietestColors.textSecondary,
                             fontSize: 12.5,
                             height: 1.4,
                           ),
@@ -332,7 +332,7 @@ class _SpotifyConnectSheetState extends State<_SpotifyConnectSheet> {
                       child: const Text(
                         'Change Spotify Client ID / Redirect URI',
                         style: TextStyle(
-                          color: CutiepyColors.textSecondary,
+                          color: CutietestColors.textSecondary,
                           fontSize: 12.5,
                         ),
                       ),
@@ -362,7 +362,7 @@ class _SpotifyConnectSheetState extends State<_SpotifyConnectSheet> {
                           '2. Add this exact Redirect URI (Spotify requires 127.0.0.1, never localhost):\n'
                           '3. Paste your Client ID below — after this, sign-in is 1 tap!',
                           style: TextStyle(
-                            color: CutiepyColors.textSecondary,
+                            color: CutietestColors.textSecondary,
                             fontSize: 12,
                             height: 1.45,
                           ),
@@ -456,7 +456,7 @@ class _SpotifyConnectSheetState extends State<_SpotifyConnectSheet> {
                         ? 'Hide manual callback / token paste'
                         : 'Browser didn\'t redirect back? Paste callback URL or token',
                     style: const TextStyle(
-                      color: CutiepyColors.textSecondary,
+                      color: CutietestColors.textSecondary,
                       fontSize: 12.5,
                     ),
                   ),
@@ -464,7 +464,7 @@ class _SpotifyConnectSheetState extends State<_SpotifyConnectSheet> {
                 if (_showManualFallback) ...[
                   _inputField(
                     controller: _manualCtrl,
-                    hint: 'cutiepy://callback?code=... or Spotify access token',
+                    hint: 'cutietest://callback?code=... or Spotify access token',
                   ),
                   const SizedBox(height: 8),
                   GlassPillButton(
@@ -486,7 +486,7 @@ class _SpotifyConnectSheetState extends State<_SpotifyConnectSheet> {
                 Text(
                   sp.errorMessage!,
                   style: const TextStyle(
-                    color: CutiepyColors.danger,
+                    color: CutietestColors.danger,
                     fontSize: 12.5,
                   ),
                 ),
@@ -518,9 +518,9 @@ class _SpotifyConnectSheetState extends State<_SpotifyConnectSheet> {
       style: const TextStyle(color: Colors.white, fontSize: 14),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: CutiepyColors.textSecondary),
+        labelStyle: const TextStyle(color: CutietestColors.textSecondary),
         hintText: hint,
-        hintStyle: const TextStyle(color: CutiepyColors.textMuted, fontSize: 13),
+        hintStyle: const TextStyle(color: CutietestColors.textMuted, fontSize: 13),
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.08),
         border: OutlineInputBorder(

@@ -1,6 +1,6 @@
 {
-    "name": "cutiepy",
-    "short_name": "cutiepy",
+    "name": "cutietest",
+    "short_name": "cutietest",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0A0A0F",

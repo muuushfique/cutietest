@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../state/settings_provider.dart';
-import '../theme/cutiepy_theme.dart';
+import '../theme/cutietest_theme.dart';
 
 class GlassContainer extends StatelessWidget {
   const GlassContainer({
@@ -128,7 +128,7 @@ class _GlassIconButtonState extends State<GlassIconButton> {
     final effectiveTint =
         widget.tintColor ?? (widget.active ? accent : Colors.white);
     final effectiveIconColor = widget.iconColor ??
-        (widget.active ? accent : CutiepyColors.textPrimary);
+        (widget.active ? accent : CutietestColors.textPrimary);
 
     final btn = GestureDetector(
       onTapDown: widget.onTap == null ? null : (_) => setState(() => _pressed = true),
@@ -157,7 +157,7 @@ class _GlassIconButtonState extends State<GlassIconButton> {
               widget.icon,
               size: widget.iconSize,
               color: widget.onTap == null
-                  ? CutiepyColors.textMuted
+                  ? CutietestColors.textMuted
                   : effectiveIconColor,
             ),
           ),
@@ -272,14 +272,14 @@ class _GlassPillButtonState extends State<GlassPillButton> {
                       Icon(
                         widget.icon,
                         size: widget.compact ? 15 : 17,
-                        color: CutiepyColors.textPrimary,
+                        color: CutietestColors.textPrimary,
                       ),
                       const SizedBox(width: 7),
                     ],
                     Text(
                       widget.label,
                       style: TextStyle(
-                        color: CutiepyColors.textPrimary,
+                        color: CutietestColors.textPrimary,
                         fontWeight: FontWeight.w600,
                         fontSize: widget.compact ? 12.5 : 13.5,
                       ),

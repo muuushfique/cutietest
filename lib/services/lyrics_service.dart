@@ -30,7 +30,7 @@ class LyricsService {
 
       final exactRes = await _client.get(
         exactUri,
-        headers: const {'User-Agent': 'Cutiepy/1.0.0 (Hi-Res Music Player)'},
+        headers: const {'User-Agent': 'Cutietest/1.0.0 (Hi-Res Music Player)'},
       ).timeout(_timeout);
 
       if (exactRes.statusCode == 200) {
@@ -46,7 +46,7 @@ class LyricsService {
       });
       final searchRes = await _client.get(
         searchUri,
-        headers: const {'User-Agent': 'Cutiepy/1.0.0 (Hi-Res Music Player)'},
+        headers: const {'User-Agent': 'Cutietest/1.0.0 (Hi-Res Music Player)'},
       ).timeout(_timeout);
 
       if (searchRes.statusCode == 200) {

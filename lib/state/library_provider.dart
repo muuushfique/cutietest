@@ -56,7 +56,7 @@ class LibraryProvider extends ChangeNotifier {
   final SettingsProvider? _settings;
 
   List<Track> _likedTracks = [];
-  List<CutiepyPlaylist> _userPlaylists = [];
+  List<CutietestPlaylist> _userPlaylists = [];
   List<String> _pinnedIds = [];
   List<Track> _blockedTracks = [];
   List<Track> _downloadedTracks = [];
@@ -79,10 +79,10 @@ class LibraryProvider extends ChangeNotifier {
     return List.unmodifiable(map.values);
   }
 
-  List<CutiepyPlaylist> get userPlaylists => List.unmodifiable(_userPlaylists);
+  List<CutietestPlaylist> get userPlaylists => List.unmodifiable(_userPlaylists);
 
-  List<CutiepyPlaylist> get allPlaylists {
-    final map = <String, CutiepyPlaylist>{};
+  List<CutietestPlaylist> get allPlaylists {
+    final map = <String, CutietestPlaylist>{};
     if (_spotify != null && _spotify.isConnected) {
       for (final p in _spotify.playlists) {
         map[p.id] = p;
@@ -200,7 +200,7 @@ class LibraryProvider extends ChangeNotifier {
     await _storage.saveRecentlyPlayed(_recentlyPlayed);
   }
 
-  Future<CutiepyPlaylist> createPlaylist(
+  Future<CutietestPlaylist> createPlaylist(
     String name, {
     String? description,
     List<Track> initialTracks = const [],
@@ -222,11 +222,11 @@ class LibraryProvider extends ChangeNotifier {
           return synced;
         }
       } catch (_) {
-        // Fall back to local Cutiepy playlist if Spotify write fails
+        // Fall back to local Cutietest playlist if Spotify write fails
       }
     }
 
-    final playlist = CutiepyPlaylist(
+    final playlist = CutietestPlaylist(
       id: 'user_pl_${DateTime.now().millisecondsSinceEpoch}',
       name: name.trim().isEmpty ? 'Untitled Mix' : name.trim(),
       source: TrackSource.local,

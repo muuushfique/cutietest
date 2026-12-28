@@ -1,6 +1,6 @@
-# Cutiepy
+# Cutietest
 
-**Cutiepy** is an ad-free, unlimited-skip, high-resolution cross-platform mobile music player built with **Flutter**, combining a **Spotify-familiar obsidian dark layout** with **iOS-inspired floating Liquid Glass** controls and dynamic album-art ambient lighting.
+**Cutietest** is an ad-free, unlimited-skip, high-resolution cross-platform mobile music player built with **Flutter**, combining a **Spotify-familiar obsidian dark layout** with **iOS-inspired floating Liquid Glass** controls and dynamic album-art ambient lighting.
 
 ---
 
@@ -10,9 +10,9 @@ Grab the latest prebuilt mobile binaries from the **[GitHub Releases](../../rele
 
 | Platform | File | Install Notes |
 | --- | --- | --- |
-| **Android (Recommended)** | `Cutiepy-Android-arm64.apk` | Tap to install directly on modern 64-bit Android phones (enable *Install unknown apps* if prompted). |
-| **Android (Universal)** | `Cutiepy-Android-universal.apk` | Works across all Android ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`). |
-| **iOS (Unsigned IPA)** | `Cutiepy-iOS-unsigned.ipa` | Sideload with **AltStore**, **SideStore**, **Sideloadly**, or **TrollStore**, or build locally with Xcode. |
+| **Android (Recommended)** | `Cutietest-Android-arm64.apk` | Tap to install directly on modern 64-bit Android phones (enable *Install unknown apps* if prompted). |
+| **Android (Universal)** | `Cutietest-Android-universal.apk` | Works across all Android ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`). |
+| **iOS (Unsigned IPA)** | `Cutietest-iOS-unsigned.ipa` | Sideload with **AltStore**, **SideStore**, **Sideloadly**, or **TrollStore**, or build locally with Xcode. |
 
 ---
 

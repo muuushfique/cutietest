@@ -6,7 +6,7 @@ import '../models/artist.dart';
 import '../state/discovery_provider.dart';
 import '../state/player_provider.dart';
 import '../state/settings_provider.dart';
-import '../theme/cutiepy_theme.dart';
+import '../theme/cutietest_theme.dart';
 import '../widgets/artwork_image.dart';
 import '../widgets/liquid_glass.dart';
 import '../widgets/mini_player.dart';
@@ -73,7 +73,7 @@ class _ArtistScreenState extends State<ArtistScreen> {
     final profile = _discography?.profile;
 
     return Scaffold(
-      backgroundColor: CutiepyColors.obsidian,
+      backgroundColor: CutietestColors.obsidian,
       body: AmbientAuroraBackground(
         intensity: 0.34,
         child: Stack(
@@ -83,7 +83,7 @@ class _ArtistScreenState extends State<ArtistScreen> {
                 SliverAppBar(
                   expandedHeight: 270,
                   pinned: true,
-                  backgroundColor: CutiepyColors.obsidian.withValues(alpha: 0.85),
+                  backgroundColor: CutietestColors.obsidian.withValues(alpha: 0.85),
                   leading: Padding(
                     padding: const EdgeInsets.all(8),
                     child: GlassIconButton(
@@ -139,7 +139,7 @@ class _ArtistScreenState extends State<ArtistScreen> {
                               Text(
                                 '${profile.followerCount} followers • ${profile.trackCount} tracks',
                                 style: const TextStyle(
-                                  color: CutiepyColors.textSecondary,
+                                  color: CutietestColors.textSecondary,
                                   fontSize: 12.5,
                                 ),
                               ),
@@ -254,7 +254,7 @@ class _ArtistScreenState extends State<ArtistScreen> {
             child: Center(
               child: Text(
                 'No separate albums listed — check Singles or Chronological.',
-                style: TextStyle(color: CutiepyColors.textSecondary),
+                style: TextStyle(color: CutietestColors.textSecondary),
               ),
             ),
           ),
@@ -310,7 +310,7 @@ class _ArtistScreenState extends State<ArtistScreen> {
                       Text(
                         album.releaseYear?.toString() ?? 'Album',
                         style: const TextStyle(
-                          color: CutiepyColors.textSecondary,
+                          color: CutietestColors.textSecondary,
                           fontSize: 11.5,
                         ),
                       ),

@@ -1,4 +1,4 @@
-import '../theme/cutiepy_theme.dart';
+import '../theme/cutietest_theme.dart';
 
 enum StreamingQualityPref {
   maxHiRes('Max Hi-Res (Lossless when available)'),
