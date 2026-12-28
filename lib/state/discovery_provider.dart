@@ -1,0 +1,352 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../models/artist.dart';
+import '../models/playlist.dart';
+import '../models/track.dart';
+import '../services/archive_service.dart';
+import '../services/audius_service.dart';
+import '../services/storage_service.dart';
+import '../services/subsonic_service.dart';
+import 'library_provider.dart';
+import 'settings_provider.dart';
+
+enum SearchSourceFilter {
+  all('All Sources'),
+  audius('Audius'),
+  archive('Archive FLAC'),
+  subsonic('Navidrome'),
+  offline('Offline & Local');
+
+  const SearchSourceFilter(this.label);
+  final String label;
+}
+
+class DiscoveryProvider extends ChangeNotifier {
+  DiscoveryProvider({
+    required AudiusService audius,
+    required ArchiveService archive,
+    required SubsonicService subsonic,
+    required StorageService storage,
+    required LibraryProvider library,
+    required SettingsProvider settings,
+  })  : _audius = audius,
+        _archive = archive,
+        _subsonic = subsonic,
+        _storage = storage,
+        _library = library,
+        _settings = settings {
+    _recentSearches = _storage.loadRecentSearches();
+    loadHomeFeed();
+  }
+
+  final AudiusService _audius;
+  final ArchiveService _archive;
+  final SubsonicService _subsonic;
+  final StorageService _storage;
+  final LibraryProvider _library;
+  final SettingsProvider _settings;
+
+  static const List<String> homeGenres = [
+    'All',
+    'Electronic',
+    'Hip-Hop/Rap',
+    'Pop',
+    'R&B/Soul',
+    'Rock',
+    'Ambient',
+    'House',
+    'Jazz',
+  ];
+
+  String _selectedGenre = 'All';
+  bool _loadingHome = false;
+  String? _homeError;
+
+  List<Track> _trendingTracks = [];
+  List<Track> _undergroundTracks = [];
+  List<CutiepyPlaylist> _trendingPlaylists = [];
+
+  bool _loadingArchive = false;
+  String? _archiveError;
+  List<CutiepyPlaylist> _archiveAlbums = [];
+
+  bool _loadingSubsonic = false;
+  List<CutiepyPlaylist> _subsonicAlbums = [];
+
+  // Search state
+  String _searchQuery = '';
+  SearchSourceFilter _searchFilter = SearchSourceFilter.all;
+  bool _searching = false;
+  String? _searchError;
+  List<Track> _searchTracks = [];
+  List<CutiepyPlaylist> _searchPlaylists = [];
+  List<ArtistProfile> _searchArtists = [];
+  List<String> _recentSearches = [];
+
+  String get selectedGenre => _selectedGenre;
+  bool get loadingHome => _loadingHome;
+  String? get homeError => _homeError;
+  List<Track> get trendingTracks => _library.filterUnblocked(_trendingTracks);
+  List<Track> get undergroundTracks =>
+      _library.filterUnblocked(_undergroundTracks);
+  List<CutiepyPlaylist> get trendingPlaylists =>
+      List.unmodifiable(_trendingPlaylists);
+
+  bool get loadingArchive => _loadingArchive;
+  String? get archiveError => _archiveError;
+  List<CutiepyPlaylist> get archiveAlbums => List.unmodifiable(_archiveAlbums);
+
+  bool get loadingSubsonic => _loadingSubsonic;
+  List<CutiepyPlaylist> get subsonicAlbums => List.unmodifiable(_subsonicAlbums);
+
+  String get searchQuery => _searchQuery;
+  SearchSourceFilter get searchFilter => _searchFilter;
+  bool get searching => _searching;
+  String? get searchError => _searchError;
+  List<Track> get searchTracks => _library.filterUnblocked(_searchTracks);
+  List<CutiepyPlaylist> get searchPlaylists =>
+      List.unmodifiable(_searchPlaylists);
+  List<ArtistProfile> get searchArtists => List.unmodifiable(_searchArtists);
+  List<String> get recentSearches => List.unmodifiable(_recentSearches);
+
+  Future<void> loadHomeFeed() async {
+    _loadingHome = true;
+    _homeError = null;
+    notifyListeners();
+
+    final tasks = <Future<void>>[
+      _loadAudiusHome(),
+      if (_settings.settings.enableInternetArchive) loadArchiveFeatured(),
+      if (_settings.subsonicConfig.isConfigured) refreshSubsonicAlbums(),
+    ];
+
+    await Future.wait(tasks);
+    _loadingHome = false;
+    notifyListeners();
+  }
+
+  Future<void> _loadAudiusHome() async {
+    try {
+      final results = await Future.wait<dynamic>([
+        _audius.getTrendingTracks(
+          genre: _selectedGenre == 'All' ? null : _selectedGenre,
+          limit: 24,
+        ),
+        _audius.getUndergroundTrending(limit: 16),
+        _audius.getTrendingPlaylists(limit: 12),
+      ]);
+      _trendingTracks = results[0] as List<Track>;
+      _undergroundTracks = results[1] as List<Track>;
+      _trendingPlaylists = results[2] as List<CutiepyPlaylist>;
+      _homeError = null;
+    } catch (e) {
+      _homeError = 'Could not reach Audius network. Check connection or switch to Offline Library.';
+    }
+    notifyListeners();
+  }
+
+  Future<void> selectGenre(String genre) async {
+    if (_selectedGenre == genre) return;
+    _selectedGenre = genre;
+    _loadingHome = true;
+    notifyListeners();
+    try {
+      _trendingTracks = await _audius.getTrendingTracks(
+        genre: genre == 'All' ? null : genre,
+        limit: 24,
+      );
+      _homeError = null;
+    } catch (_) {
+      _homeError = 'Unable to load $genre tracks right now.';
+    }
+    _loadingHome = false;
+    notifyListeners();
+  }
+
+  Future<void> loadArchiveFeatured() async {
+    _loadingArchive = true;
+    _archiveError = null;
+    notifyListeners();
+    try {
+      _archiveAlbums = await _archive.getFeaturedLosslessAlbums(limit: 10);
+      _archiveError = null;
+    } catch (_) {
+      _archiveError =
+          'Internet Archive FLAC vault timed out on this network. Tap retry anytime.';
+    }
+    _loadingArchive = false;
+    notifyListeners();
+  }
+
+  Future<void> refreshSubsonicAlbums() async {
+    if (!_settings.subsonicConfig.isConfigured) {
+      _subsonicAlbums = [];
+      notifyListeners();
+      return;
+    }
+    _loadingSubsonic = true;
+    notifyListeners();
+    try {
+      _subsonicAlbums =
+          await _subsonic.getAlbums(_settings.subsonicConfig, type: 'newest', size: 16);
+    } catch (_) {
+      _subsonicAlbums = [];
+    }
+    _loadingSubsonic = false;
+    notifyListeners();
+  }
+
+  Future<List<Track>> resolvePlaylistTracks(CutiepyPlaylist playlist) async {
+    if (playlist.tracks.isNotEmpty) {
+      return _library.filterUnblocked(playlist.tracks);
+    }
+    switch (playlist.source) {
+      case TrackSource.audius:
+        return _library.filterUnblocked(
+          await _audius.getPlaylistTracks(playlist.id),
+        );
+      case TrackSource.internetArchive:
+        return _library.filterUnblocked(
+          await _archive.getAlbumLosslessTracks(playlist.id),
+        );
+      case TrackSource.subsonic:
+        return _library.filterUnblocked(
+          await _subsonic.getAlbumTracks(_settings.subsonicConfig, playlist.id),
+        );
+      case TrackSource.local:
+        return _library.filterUnblocked(playlist.tracks);
+    }
+  }
+
+  Future<ArtistDiscography> loadArtistDiscography(String artistId) async {
+    final discography = await _audius.getArtistDiscography(artistId);
+    return ArtistDiscography(
+      profile: discography.profile,
+      popularTracks: _library.filterUnblocked(discography.popularTracks),
+      albums: discography.albums,
+      singlesAndEps: _library.filterUnblocked(discography.singlesAndEps),
+      allChronological: _library.filterUnblocked(discography.allChronological),
+    );
+  }
+
+  void setSearchFilter(SearchSourceFilter filter) {
+    if (_searchFilter == filter) return;
+    _searchFilter = filter;
+    notifyListeners();
+    if (_searchQuery.trim().isNotEmpty) {
+      performSearch(_searchQuery, recordHistory: false);
+    }
+  }
+
+  Future<void> performSearch(String query, {bool recordHistory = true}) async {
+    final q = query.trim();
+    _searchQuery = q;
+    if (q.isEmpty) {
+      _searchTracks = [];
+      _searchPlaylists = [];
+      _searchArtists = [];
+      _searchError = null;
+      _searching = false;
+      notifyListeners();
+      return;
+    }
+
+    if (recordHistory) {
+      _recentSearches.removeWhere((e) => e.toLowerCase() == q.toLowerCase());
+      _recentSearches.insert(0, q);
+      if (_recentSearches.length > 15) {
+        _recentSearches = _recentSearches.sublist(0, 15);
+      }
+      unawaited(_storage.saveRecentSearches(_recentSearches));
+    }
+
+    _searching = true;
+    _searchError = null;
+    notifyListeners();
+
+    final tracks = <Track>[];
+    final playlists = <CutiepyPlaylist>[];
+    final artists = <ArtistProfile>[];
+    final lower = q.toLowerCase();
+
+    // Always search offline/local tracks immediately when included
+    if (_searchFilter == SearchSourceFilter.all ||
+        _searchFilter == SearchSourceFilter.offline) {
+      for (final t in _library.allOfflineTracks) {
+        if (t.title.toLowerCase().contains(lower) ||
+            t.artist.toLowerCase().contains(lower) ||
+            (t.album?.toLowerCase().contains(lower) ?? false)) {
+          tracks.add(t);
+        }
+      }
+    }
+
+    final remoteTasks = <Future<void>>[];
+
+    if (!_settings.settings.offlineModeOnly &&
+        (_searchFilter == SearchSourceFilter.all ||
+            _searchFilter == SearchSourceFilter.audius)) {
+      remoteTasks.add(() async {
+        try {
+          final res = await Future.wait<dynamic>([
+            _audius.searchTracks(q, limit: 24),
+            _audius.searchPlaylists(q, limit: 10),
+            _audius.searchArtists(q, limit: 10),
+          ]);
+          tracks.addAll(res[0] as List<Track>);
+          playlists.addAll(res[1] as List<CutiepyPlaylist>);
+          artists.addAll(res[2] as List<ArtistProfile>);
+        } catch (_) {}
+      }());
+    }
+
+    if (!_settings.settings.offlineModeOnly &&
+        _settings.settings.enableInternetArchive &&
+        (_searchFilter == SearchSourceFilter.all ||
+            _searchFilter == SearchSourceFilter.archive)) {
+      remoteTasks.add(() async {
+        try {
+          final archAlbums = await _archive.searchLosslessAlbums(q, limit: 8);
+          playlists.addAll(archAlbums);
+        } catch (_) {}
+      }());
+    }
+
+    if (!_settings.settings.offlineModeOnly &&
+        _settings.subsonicConfig.isConfigured &&
+        (_searchFilter == SearchSourceFilter.all ||
+            _searchFilter == SearchSourceFilter.subsonic)) {
+      remoteTasks.add(() async {
+        try {
+          final subRes = await _subsonic.search(_settings.subsonicConfig, q);
+          tracks.insertAll(0, subRes.tracks);
+          playlists.insertAll(0, subRes.albums);
+        } catch (_) {}
+      }());
+    }
+
+    await Future.wait(remoteTasks);
+
+    // Deduplicate tracks by ID while keeping offline/hi-res first
+    final uniqueTracks = <String, Track>{};
+    for (final t in tracks) {
+      uniqueTracks.putIfAbsent(t.id, () => t);
+    }
+
+    if (_searchQuery == q) {
+      _searchTracks = uniqueTracks.values.toList();
+      _searchPlaylists = playlists;
+      _searchArtists = artists;
+      _searching = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> clearRecentSearches() async {
+    _recentSearches = [];
+    notifyListeners();
+    await _storage.saveRecentSearches(const []);
+  }
+}

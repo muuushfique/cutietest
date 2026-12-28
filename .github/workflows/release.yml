@@ -1,0 +1,182 @@
+name: Build & Release Cutiepy
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: false
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  analyze-and-test:
+    name: Analyze & Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run static analysis
+        run: flutter analyze
+
+      - name: Run unit tests
+        run: flutter test
+
+  build-android:
+    name: Build Android APKs
+    needs: analyze-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Universal Release APK
+        run: flutter build apk --release
+
+      - name: Build Split ABI Release APKs
+        run: flutter build apk --release --split-per-abi
+
+      - name: Stage Android artifacts
+        run: |
+          mkdir -p dist/android
+          cp build/app/outputs/flutter-apk/app-release.apk dist/android/Cutiepy-Android-universal.apk
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk dist/android/Cutiepy-Android-arm64.apk
+          ls -lh dist/android
+
+      - name: Upload Android artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cutiepy-android
+          path: dist/android/*.apk
+
+  build-ios:
+    name: Build iOS Unsigned IPA
+    needs: analyze-and-test
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build iOS release app (unsigned)
+        run: flutter build ios --release --no-codesign
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p dist/ios Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/Runner.app
+          zip -r -9 dist/ios/Cutiepy-iOS-unsigned.ipa Payload
+          ls -lh dist/ios
+
+      - name: Upload iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cutiepy-ios
+          path: dist/ios/*.ipa
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-android, build-ios]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Android APKs
+        uses: actions/download-artifact@v4
+        with:
+          name: cutiepy-android
+          path: release-assets
+
+      - name: Download iOS IPA
+        uses: actions/download-artifact@v4
+        with:
+          name: cutiepy-ios
+          path: release-assets
+
+      - name: Generate SHA-256 Checksums
+        run: |
+          cd release-assets
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Determine release tag
+        id: tag
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            echo "name=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=${{ github.event.inputs.release_tag || 'v1.0.0' }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.name }}
+          name: Cutiepy ${{ steps.tag.outputs.name }}
+          draft: false
+          prerelease: false
+          files: |
+            release-assets/Cutiepy-Android-arm64.apk
+            release-assets/Cutiepy-Android-universal.apk
+            release-assets/Cutiepy-iOS-unsigned.ipa
+            release-assets/SHA256SUMS.txt
+          body: |
+            ## Cutiepy ${{ steps.tag.outputs.name }} — Obsidian Liquid Glass Hi-Res Music Player
+
+            ### Downloads
+            - **Android (Modern 64-bit phones — Recommended):** `Cutiepy-Android-arm64.apk`
+            - **Android (All devices / Universal):** `Cutiepy-Android-universal.apk`
+            - **iOS (Unsigned IPA for AltStore / SideStore / Sideloadly / TrollStore):** `Cutiepy-iOS-unsigned.ipa`
+
+            ### Highlights
+            - **Zero Ads & Unlimited Skips** — instant streaming & swipe-to-skip with no restrictions
+            - **Obsidian Liquid Glass UI** — Spotify-familiar dark layout elevated with floating iOS-style frosted glass navigation, floating mini-player, and dynamic album-art ambient aurora glow
+            - **Multi-Source Hi-Res Audio** — built-in **Audius** (320 kbps + lossless WAV/FLAC masters), **Internet Archive Lossless FLAC Vault** (16-bit & 24-bit FLAC), **Navidrome / OpenSubsonic** self-hosted server support (`format=raw` lossless), and **Local Device Hi-Res Audio** (FLAC, WAV, ALAC, OGG, MP3)
+            - **Offline Downloads** — one-tap track & batch playlist downloads for offline playback
+            - **Reddit-Inspired Power Features**:
+              - 100% Pure Music UI (zero podcasts, audiobooks, or TikTok video feed clutter)
+              - Dedicated **Play Next** priority queue, drag-to-reorder, swipe-to-remove, multi-select bulk remove, and one-tap **Clear Queue**
+              - True unbiased **Fisher–Yates Shuffle** (no forced Smart Shuffle hijacking)
+              - **Song-Level Blocking** (hide individual tracks from shuffles & feeds)
+              - **Unlimited Pins**, clean **Artist Discography** tabs, and **Sort by Release Year**
+              - Time-synced lyrics via **LRCLIB** (tap any line to seek!)
+              - **10-Band Studio EQ**, smooth **Crossfade**, **Sleep Timer**, and **Smart Cache Manager**
